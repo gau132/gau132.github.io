@@ -85,17 +85,46 @@ export function renderPreviewInner(project, numLabel, lang, index = 0, total = 1
   const primaryMetric = project.metrics && project.metrics[0] ? project.metrics[0].value : '';
   const pct = total > 0 ? ((index + 1) / total) * 100 : 100;
 
-  const visualClass = hasChart
-    ? 'preview-visual preview-visual--chart'
-    : isDarkUi
-      ? 'preview-visual preview-visual--dark'
-      : isStudioObj
-        ? 'preview-visual preview-visual--studio'
-        : 'preview-visual';
-
   const visualInner = hasChart
     ? renderChartSvg(project.chart, lang, null, true)
-    : `<img class="preview-media" src="${esc(project.coverImage)}" alt="${esc(project.title[lang])}" />`;
+    : project.coverImage
+      ? `<img class="preview-media" src="${esc(project.coverImage)}" alt="${esc(project.title[lang])}" />`
+      : `
+        <div class="preview-spec-card">
+          <div class="preview-spec-hero">
+            <span class="mono-label">${esc(project.metrics?.[0]?.label?.[lang] || project.domainLabel[lang])}</span>
+            <strong class="preview-spec-big">${esc(project.metrics?.[0]?.value || project.year)}</strong>
+          </div>
+          <div class="preview-spec-rows">
+            ${(project.metrics || [])
+              .slice(0, 3)
+              .map(
+                (m) => `
+                  <div class="preview-spec-row">
+                    <span>${esc(m.label[lang])}</span>
+                    <strong>${esc(m.value)}</strong>
+                  </div>
+                `
+              )
+              .join('')}
+            ${
+              project.methods && project.methods[0]
+                ? `<div class="preview-spec-stack">${esc(project.methods.map((m) => m.tech).join('  ·  '))}</div>`
+                : ''
+            }
+          </div>
+        </div>
+      `;
+
+  const visualClass = hasChart
+    ? 'preview-visual preview-visual--chart'
+    : !project.coverImage
+      ? 'preview-visual preview-visual--spec'
+      : isDarkUi
+        ? 'preview-visual preview-visual--dark'
+        : isStudioObj
+          ? 'preview-visual preview-visual--studio'
+          : 'preview-visual';
 
   return `
     <div class="${visualClass} preview-animate">
@@ -149,7 +178,6 @@ export function renderWorksGallery(projects, lang, activeId) {
                     data-preview-id="${esc(p.id)}"
                     data-project-open="${esc(p.id)}"
                   >
-                    <span class="index-pip" aria-hidden="true"></span>
                     <span class="index-num">${num}</span>
                     <span class="index-title">${esc(p.title[lang])}</span>
                     <span class="index-year">${esc(p.year)}</span>

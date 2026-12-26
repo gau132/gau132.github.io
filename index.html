@@ -33,9 +33,10 @@
         <a id="nav-about" class="nav-link" href="#about">關於</a>
       </nav>
 
-      <div id="lang-switch" class="segmented segmented--compact" role="group" aria-label="Language">
-        <button type="button" class="segmented__option" data-lang="zh" aria-pressed="true">中文</button>
-        <button type="button" class="segmented__option" data-lang="en" aria-pressed="false">EN</button>
+      <div id="lang-switch" class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-toggle__opt" data-lang="zh" aria-pressed="true">中</button>
+        <span class="lang-toggle__sep" aria-hidden="true">/</span>
+        <button type="button" class="lang-toggle__opt" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
   </header>
@@ -87,10 +88,6 @@
             <span class="trust-sub">Academic Excellence</span>
           </div>
           <div class="trust-item">
-            <span class="trust-label">1.85×</span>
-            <span class="trust-sub">LLM Compile Gain</span>
-          </div>
-          <div class="trust-item">
             <span class="trust-label">Best of the Best</span>
             <span class="trust-sub">NCKU ID Exhibition</span>
           </div>
@@ -102,10 +99,10 @@
       <div class="container">
         <div class="works-toolbar">
           <div class="works-toolbar-left">
-            <span id="works-index-range" class="mono-label">INDEX 01—14</span>
             <h2 id="works-section-title" class="works-toolbar-title">作品索引</h2>
+            <span id="works-index-range" class="mono-label">01—14</span>
           </div>
-          <div id="works-filter" class="segmented" role="group" aria-label="Category filter"></div>
+          <div id="works-filter" class="filter-tabs" role="group" aria-label="Category filter"></div>
         </div>
 
         <div id="works-mount"></div>

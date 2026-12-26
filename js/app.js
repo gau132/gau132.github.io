@@ -59,7 +59,7 @@ function getFilteredProjects() {
 function updateIndexRange(projects) {
   if (!els.worksIndexRange) return;
   const max = String(projects.length).padStart(2, '0');
-  els.worksIndexRange.textContent = projects.length > 0 ? `INDEX 01—${max}` : 'INDEX 00';
+  els.worksIndexRange.textContent = projects.length > 0 ? `01—${max}` : '00';
 }
 
 function updateNavActive() {
@@ -74,7 +74,7 @@ function renderFilterBar() {
       (f) => `
         <button
           type="button"
-          class="segmented__option"
+          class="filter-tab"
           aria-pressed="${state.category === f.id ? 'true' : 'false'}"
           data-filter="${f.id}"
         >${f.label}</button>
@@ -149,19 +149,23 @@ function applyGaussianWave() {
       arcSvg.style.display = 'none';
     } else {
       arcSvg.style.display = 'block';
-      let dStr = `M ${pathPts[0][0].toFixed(1)} ${pathPts[0][1].toFixed(1)}`;
-      for (let i = 1; i < pathPts.length; i++) {
-        const [px, py] = pathPts[i - 1];
-        const [x, y] = pathPts[i];
-        const midY = (py + y) / 2;
-        dStr += ` C ${px.toFixed(1)} ${midY.toFixed(1)}, ${x.toFixed(1)} ${midY.toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+      // Sample a single ultra-smooth continuous cosine arc (ZERO jagged segments!)
+      const firstY = pathPts[0][1];
+      const lastY = pathPts[pathPts.length - 1][1];
+      const activePt = pathPts.find((p) => p[2]) || pathPts[0];
+      const activeY = activePt[1];
+      const maxSpan = Math.max(120, Math.abs(lastY - firstY) * 0.55);
+      const samples = 42;
+      let dStr = '';
+      for (let s = 0; s <= samples; s++) {
+        const y = firstY + ((lastY - firstY) * s) / samples;
+        const norm = Math.min(1, Math.abs(y - activeY) / maxSpan);
+        const x = 6 + Math.cos(norm * Math.PI * 0.5) * (CURVE_STRENGTH * 0.72);
+        dStr += s === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
       }
       arcPath.setAttribute('d', dStr);
-      const activePt = pathPts.find((p) => p[2]);
-      if (activePt) {
-        arcDot.setAttribute('cx', activePt[0].toFixed(1));
-        arcDot.setAttribute('cy', activePt[1].toFixed(1));
-      }
+      arcDot.setAttribute('cx', (6 + CURVE_STRENGTH * 0.72).toFixed(1));
+      arcDot.setAttribute('cy', activeY.toFixed(1));
     }
   }
 }
