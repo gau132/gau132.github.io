@@ -5,9 +5,14 @@
  *   (Studio Cyclorama Hero -> What It Does -> Dark Engineering Band -> Methods & Details).
  */
 
-import { SITE_COPY, PROFILE } from '../data/profile.js?v=5';
-import { PROJECTS } from '../data/projects.js?v=5';
-import { getChartModes, renderChartSvg } from './charts.js?v=5';
+import { SITE_COPY, PROFILE } from '../data/profile.js?v=6';
+import { PROJECTS } from '../data/projects.js?v=6';
+import { getChartModes, renderChartSvg } from './charts.js?v=6';
+import {
+  hasHyperframeSchematic,
+  renderHyperframeThumb,
+  renderHyperframeFull,
+} from './schematics.js?v=6';
 
 function esc(str) {
   return String(str ?? '')
@@ -80,14 +85,17 @@ export function renderHeroMedia(lang = 'zh') {
 export function renderPreviewInner(project, numLabel, lang, index = 0, total = 1) {
   const viewLabel = SITE_COPY[lang].works.viewLabel || 'Open →';
   const hasChart = Boolean(project.chart && project.chart.cardPreview);
+  const hasSchematic = hasHyperframeSchematic(project.id);
   const isDarkUi = project.id === 'trans-reflection';
   const isStudioObj = project.coverImage && project.coverImage.includes('muscimi-exploded');
   const primaryMetric = project.metrics && project.metrics[0] ? project.metrics[0].value : '';
   const pct = total > 0 ? ((index + 1) / total) * 100 : 100;
 
-  const visualInner = hasChart
-    ? renderChartSvg(project.chart, lang, null, true)
-    : project.coverImage
+  const visualInner = hasSchematic
+    ? renderHyperframeThumb(project.id)
+    : hasChart
+      ? renderChartSvg(project.chart, lang, null, true)
+      : project.coverImage
       ? `<img class="preview-media" src="${esc(project.coverImage)}" alt="${esc(project.title[lang])}" />`
       : `
         <div class="preview-spec-card">
@@ -116,9 +124,11 @@ export function renderPreviewInner(project, numLabel, lang, index = 0, total = 1
         </div>
       `;
 
-  const visualClass = hasChart
-    ? 'preview-visual preview-visual--chart'
-    : !project.coverImage
+  const visualClass = hasSchematic
+    ? 'preview-visual preview-visual--schematic'
+    : hasChart
+      ? 'preview-visual preview-visual--chart'
+      : !project.coverImage
       ? 'preview-visual preview-visual--spec'
       : isDarkUi
         ? 'preview-visual preview-visual--dark'
@@ -292,7 +302,13 @@ export function renderFullProductPage(project, lang, chartMode) {
 
   // Act 1: Full-width visual stage (no duplicate chart titles!)
   let heroStageHtml = '';
-  if (project.chart) {
+  if (hasHyperframeSchematic(project.id)) {
+    heroStageHtml = `
+      <div class="pp-hero-stage pp-hero-stage--schematic">
+        ${renderHyperframeFull(project.id, lang)}
+      </div>
+    `;
+  } else if (project.chart) {
     heroStageHtml = `
       <div class="pp-hero-stage pp-hero-stage--chart">
         <figure class="chart-figure">

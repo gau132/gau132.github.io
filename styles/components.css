@@ -266,3 +266,69 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   HyperFrame Schematics — P2 Blueprint Slate (#f5f7f9 + #2c4352 + #8f4f47)
+   ========================================================================== */
+
+.preview-visual--schematic {
+  background: #f5f7f9;
+  padding: 0;
+}
+
+.hf-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hf-svg--thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pp-hero-stage--schematic {
+  background: #f5f7f9;
+  border: 1px solid rgba(15, 17, 20, 0.14);
+  padding: 0;
+}
+
+.hf-detail-frame {
+  position: relative;
+  margin: 0;
+  background: #f5f7f9;
+}
+
+.hf-formula-band {
+  position: absolute;
+  top: 4.5%;
+  left: 6%;
+  right: 6%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(13px, 2vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hf-formula-band .hf-op {
+  margin: 0 0.35em;
+  color: #6b7280;
+}
+
+.hf-formula-band .hf-c1 { color: #2c4352; }
+.hf-formula-band .hf-c2 { color: #4c6b7e; }
+.hf-formula-band .hf-c3 { color: #1e2a34; }
+.hf-formula-band .hf-c4 { color: #6a7d8a; }
+
+.hf-caption {
+  padding: 12px 18px;
+  border-top: 1px solid rgba(15, 17, 20, 0.1);
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
