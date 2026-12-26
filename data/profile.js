@@ -1,11 +1,11 @@
 /**
- * GAU.LAB Personal Profile & Site Copy
+ * GAU.WORK Personal Profile & Site Copy
  * Keep Page 1 quiet and concept-first.
  */
 
 export const SITE_COPY = {
   zh: {
-    brand: 'GAU.LAB',
+    brand: 'GAU.WORK',
     nav: {
       works: '作品',
       about: '關於',
@@ -64,7 +64,7 @@ export const SITE_COPY = {
     },
   },
   en: {
-    brand: 'GAU.LAB',
+    brand: 'GAU.WORK',
     nav: {
       works: 'Works',
       about: 'About',

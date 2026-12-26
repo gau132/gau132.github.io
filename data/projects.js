@@ -1,5 +1,5 @@
 /**
- * GAU.LAB Project Data
+ * GAU.WORK Project Data
  * Page 1 uses ONLY: cover visual/chart + `title` + `oneLiner` (1 concise sentence).
  * Clicking any project opens its full product-style showcase page with all details.
  */

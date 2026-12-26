@@ -1,5 +1,5 @@
 /**
- * GAU.LAB Subtractive Research-Visuals SVG Engine
+ * GAU.WORK Subtractive Research-Visuals SVG Engine
  * Flat white ground, #111214 ink, #52565D secondary, #D4D7DE hairlines,
  * neutral grays for supporting baselines, single Cobalt #2C4352 focal accent.
  */

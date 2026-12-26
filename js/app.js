@@ -1,21 +1,21 @@
 /**
- * GAU.LAB App Controller
+ * GAU.WORK App Controller
  * - Home View: Studio cyclorama hero + compact Index Menu & Live Preview Stage
  * - About View (#about): Standalone Profile / Archive view
  * - Product View (#project/<id>): Full-page 5-act product showcase
  */
 
-import { SITE_COPY } from '../data/profile.js?v=15';
-import { PROJECTS } from '../data/projects.js?v=15';
+import { SITE_COPY } from '../data/profile.js?v=16';
+import { PROJECTS } from '../data/projects.js?v=16';
 import {
   renderHeroMedia,
   renderWorksGallery,
   renderPreviewInner,
   renderAboutSection,
   renderFullProductPage,
-} from './render.js?v=15';
-import { renderChartSvg } from './charts.js?v=15';
-import { initSchematicPlayers } from './schematics.js?v=15';
+} from './render.js?v=16';
+import { renderChartSvg } from './charts.js?v=16';
+import { initSchematicPlayers } from './schematics.js?v=16';
 
 const state = {
   lang: 'zh',
@@ -458,7 +458,7 @@ function showProductPage(projectId, pushHash = true) {
   els.primaryNav.hidden = true;
   els.backBtn.hidden = false;
 
-  document.title = `${project.title[state.lang]} | GAU.LAB`;
+  document.title = `${project.title[state.lang]} | GAU.WORK`;
   if (pushHash) history.pushState(null, '', `#project/${project.id}`);
   window.scrollTo({ top: 0, behavior: 'instant' });
   requestAnimationFrame(updateProductRail);
@@ -477,7 +477,7 @@ function showAboutView(pushHash = true) {
   els.backBtn.hidden = true;
   updateNavActive();
 
-  document.title = `${SITE_COPY[state.lang].about.title} | GAU.LAB`;
+  document.title = `${SITE_COPY[state.lang].about.title} | GAU.WORK`;
   if (pushHash) history.pushState(null, '', '#about');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -494,7 +494,7 @@ function showHomeView(targetHash = '#works', pushHash = true) {
   els.backBtn.hidden = true;
   updateNavActive();
 
-  document.title = 'GAU.LAB | 高浩哲 Hau-Je Gau';
+  document.title = 'GAU.WORK | 高浩哲 Hau-Je Gau';
   if (pushHash) history.pushState(null, '', targetHash);
 
   if (targetHash === '#top') {

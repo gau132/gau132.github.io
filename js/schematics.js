@@ -1,5 +1,5 @@
 /**
- * GAU.LAB × HyperFrame Schematics — P2 Blueprint Slate (Transparent & Animated)
+ * GAU.WORK × HyperFrame Schematics — P2 Blueprint Slate (Transparent & Animated)
  * Covers all 4 imageless systems/engineering projects:
  *   11. memory-storage-profiling
  *   12. os-kernel-assignments
