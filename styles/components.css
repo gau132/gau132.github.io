@@ -173,3 +173,16 @@
   border-color: var(--ink-primary);
   color: var(--bg-white);
 }
+
+@media (max-width: 640px) {
+  #works-filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  #works-filter::-webkit-scrollbar {
+    display: none;
+  }
+}
