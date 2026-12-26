@@ -173,6 +173,10 @@ export const PROFILE = {
       'My work bridges CUDA and SIMD acceleration, Edge AI optimization, C++ asynchronous networking, GIS web systems, embedded hardware prototyping, and industrial design.',
     ],
   },
+  cv: {
+    label: { zh: '下載 CV', en: 'Download CV' },
+    href: './assets/Hau-Je_Gau_CV.pdf',
+  },
   links: [
     { label: 'GitHub (@gau132)', href: 'https://github.com/gau132' },
     { label: 'a136575658@gmail.com', href: 'mailto:a136575658@gmail.com' },

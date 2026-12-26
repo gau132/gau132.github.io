@@ -5,14 +5,14 @@
  *   (Studio Cyclorama Hero -> What It Does -> Dark Engineering Band -> Methods & Details).
  */
 
-import { SITE_COPY, PROFILE } from '../data/profile.js?v=16';
-import { PROJECTS } from '../data/projects.js?v=16';
-import { getChartModes, renderChartSvg } from './charts.js?v=16';
+import { SITE_COPY, PROFILE } from '../data/profile.js?v=17';
+import { PROJECTS } from '../data/projects.js?v=17';
+import { getChartModes, renderChartSvg } from './charts.js?v=17';
 import {
   hasHyperframeSchematic,
   renderHyperframeThumb,
   renderHyperframeFull,
-} from './schematics.js?v=16';
+} from './schematics.js?v=17';
 
 function esc(str) {
   return String(str ?? '')
@@ -235,10 +235,15 @@ export function renderAboutSection(lang) {
         </div>
         ${PROFILE.bio[lang].map((p) => `<p class="profile-prose">${esc(p)}</p>`).join('')}
         <div class="profile-links">
+          ${
+            PROFILE.cv
+              ? `<a href="${esc(PROFILE.cv.href)}" class="profile-btn profile-btn--primary" download>${esc(PROFILE.cv.label[lang])} &darr;</a>`
+              : ''
+          }
           ${PROFILE.links
             .map(
               (item) =>
-                `<a href="${esc(item.href)}" ${item.href.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(item.label)}</a>`
+                `<a href="${esc(item.href)}" class="profile-btn" ${item.href.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(item.label)}${item.href.startsWith('http') ? ' &#8599;' : ''}</a>`
             )
             .join('')}
         </div>
