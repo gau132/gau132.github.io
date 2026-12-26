@@ -16,6 +16,7 @@ const SCHEMATIC_IDS = new Set([
   'os-kernel-assignments',
   'pp-acceleration-lab',
   'np-unix-shell-rwg',
+  'gpe-helper',
 ]);
 
 const SCHEMATIC_BEATS = {
@@ -89,6 +90,24 @@ const SCHEMATIC_BEATS = {
     {
       zh: 'Mode B：多行程 fork + SHM 廣播 / FIFO 命名管線，故障域彼此獨立。',
       en: 'Mode B: Multi-process fork isolates faults using SHM broadcast & FIFO pipes.',
+    },
+  ],
+  'gpe-helper': [
+    {
+      zh: 'pybin 爬蟲與 update.sh 自動彙整 2018 年以來 GPE 歷屆考題與統計資料。',
+      en: 'Python crawler (pybin + update.sh) aggregates GPE exam data since 2018.',
+    },
+    {
+      zh: '計算每題 OnSite 出現次數、AC 率、Access 次數與題目分類標籤。',
+      en: 'Computes OnSite frequency, AC rate, access counts, and topic tags.',
+    },
+    {
+      zh: '前端提供多欄位排序、不負責任推薦度與 LocalStorage 收藏清單。',
+      en: 'Sortable SPA with recommendation scoring and LocalStorage favorites.',
+    },
+    {
+      zh: '整合題目快照 Modal 與靜態部署（Netlify），支援快速離線查題。',
+      en: 'Problem snapshot modals deployed statically on Netlify for fast lookup.',
     },
   ],
 };
@@ -196,6 +215,33 @@ export function renderHyperframeThumb(projectId) {
         <rect x="432" y="218" width="272" height="148" fill="#8f4f47" fill-opacity="0.08" stroke="#8f4f47" stroke-width="1.8" />
         <text x="568" y="284" text-anchor="middle" font-size="24" font-family="JetBrains Mono, monospace" fill="#8f4f47">SHM + FIFO</text>
         <text x="568" y="318" text-anchor="middle" font-size="14" font-family="Space Grotesk, sans-serif" fill="#525965">N processes · isolated</text>
+      </svg>
+    `;
+  }
+
+  if (projectId === 'gpe-helper') {
+    return `
+      <svg class="hf-svg hf-svg--thumb" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GPE Helper 2.0 analytics pipeline">
+        <line x1="88" y1="336" x2="712" y2="336" stroke="rgba(15,17,20,0.3)" stroke-width="1.2" />
+        <rect x="96" y="156" width="166" height="140" fill="#2c4352" fill-opacity="0.1" stroke="#2c4352" stroke-width="1.8" />
+        <text x="179" y="218" text-anchor="middle" font-size="19" font-family="JetBrains Mono, monospace" fill="#2c4352">pybin</text>
+        <text x="179" y="248" text-anchor="middle" font-size="13" font-family="Space Grotesk, sans-serif" fill="#525965">2018+ Crawler</text>
+
+        <line x1="262" y1="226" x2="310" y2="226" stroke="rgba(15,17,20,0.45)" stroke-width="1.8" />
+        <polygon points="304,220 304,232 314,226" fill="rgba(15,17,20,0.55)" />
+
+        <rect x="314" y="156" width="172" height="140" fill="#4c6b7e" fill-opacity="0.1" stroke="#4c6b7e" stroke-width="1.8" />
+        <text x="400" y="218" text-anchor="middle" font-size="19" font-family="JetBrains Mono, monospace" fill="#4c6b7e">Rank</text>
+        <text x="400" y="248" text-anchor="middle" font-size="13" font-family="Space Grotesk, sans-serif" fill="#525965">AC · Frequency</text>
+
+        <line x1="486" y1="226" x2="534" y2="226" stroke="rgba(15,17,20,0.45)" stroke-width="1.8" />
+        <polygon points="528,220 528,232 538,226" fill="rgba(15,17,20,0.55)" />
+
+        <rect x="538" y="156" width="166" height="140" fill="#8f4f47" fill-opacity="0.08" stroke="#8f4f47" stroke-width="1.8" />
+        <text x="621" y="218" text-anchor="middle" font-size="19" font-family="JetBrains Mono, monospace" fill="#8f4f47">Snapshot</text>
+        <text x="621" y="248" text-anchor="middle" font-size="13" font-family="Space Grotesk, sans-serif" fill="#525965">Modal · Fav</text>
+
+        <text x="96" y="382" font-size="13" font-family="JetBrains Mono, monospace" fill="#525965">GPE HELPER 2.0  ·  EXAM ANALYTICS &amp; SNAPSHOTS</text>
       </svg>
     `;
   }
@@ -496,6 +542,53 @@ export function renderHyperframeFull(projectId, lang = 'zh') {
       <line class="hf-anim hf-line hf-b4" pathLength="1" x1="1254" y1="555" x2="1304" y2="580" stroke="#8f4f47" stroke-width="2" />
       <line class="hf-anim hf-line hf-b4" pathLength="1" x1="1254" y1="647" x2="1304" y2="606" stroke="#8f4f47" stroke-width="2" />
       <text class="hf-anim hf-fade hf-b4" x="908" y="750" font-size="15" font-family="JetBrains Mono, monospace" fill="#8f4f47">isolated faults · SIGUSR1 + IPC</text>`;
+  } else if (projectId === 'gpe-helper') {
+    formulaHtml = `
+      <span class="hf-c1" data-hf-term="1">pybin Crawler</span><span class="hf-op">→</span>
+      <span class="hf-c2" data-hf-term="2">Stats (2018+)</span><span class="hf-op">→</span>
+      <span class="hf-c3" data-hf-term="3">Rank &amp; Fav</span><span class="hf-op">→</span>
+      <span class="hf-c4" data-hf-term="4">Snapshot UI</span>`;
+    svgInner = `
+      <line class="hf-anim hf-line hf-b1" pathLength="1" x1="120" y1="650" x2="1480" y2="650" stroke="rgba(15,17,20,0.3)" stroke-width="1.5" />
+      <text class="hf-anim hf-fade hf-b1" x="120" y="684" font-size="16" font-family="JetBrains Mono, monospace" fill="#525965">GPE HELPER 2.0 · BASED ON setsal/GPE-Helper · STATIC NETLIFY PIPELINE</text>
+
+      <!-- Beat 1 -->
+      <rect class="hf-anim hf-line hf-b1" pathLength="1" x="130" y="290" width="290" height="290" fill="none" stroke="#2c4352" stroke-width="2" />
+      <text class="hf-anim hf-fade hf-b1" x="156" y="328" font-size="17" font-family="JetBrains Mono, monospace" fill="#2c4352">01 · CRAWLER</text>
+      <rect class="hf-anim hf-fade hf-b1" x="160" y="376" width="230" height="46" fill="#2c4352" fill-opacity="0.1" stroke="#2c4352" stroke-width="1.5" />
+      <text class="hf-anim hf-fade hf-b1" x="275" y="405" font-size="16" text-anchor="middle" font-family="JetBrains Mono, monospace" fill="#0f1114">pybin + lxml</text>
+      <text class="hf-anim hf-fade hf-b1" x="156" y="486" font-size="15" font-family="JetBrains Mono, monospace" fill="#525965">update.sh</text>
+      <text class="hf-anim hf-fade hf-b1" x="156" y="544" font-size="16" font-family="JetBrains Mono, monospace" fill="#2c4352">2018 → Present</text>
+
+      <!-- Beat 2 -->
+      <line class="hf-anim hf-line hf-b2" pathLength="1" x1="420" y1="435" x2="482" y2="435" stroke="#0f1114" stroke-width="2.4" />
+      <polygon class="hf-anim hf-fade hf-b2" points="476,428 476,442 488,435" fill="#0f1114" />
+      <rect class="hf-anim hf-line hf-b2" pathLength="1" x="490" y="290" width="290" height="290" fill="none" stroke="#4c6b7e" stroke-width="2" />
+      <text class="hf-anim hf-fade hf-b2" x="516" y="328" font-size="17" font-family="JetBrains Mono, monospace" fill="#4c6b7e">02 · METRICS</text>
+      <rect class="hf-anim hf-fade hf-b2" x="520" y="376" width="230" height="36" fill="#4c6b7e" fill-opacity="0.16" />
+      <text class="hf-anim hf-fade hf-b2" x="635" y="400" font-size="15" text-anchor="middle" font-family="JetBrains Mono, monospace" fill="#0f1114">AC Rate %</text>
+      <rect class="hf-anim hf-fade hf-b2" x="520" y="426" width="230" height="36" fill="#4c6b7e" fill-opacity="0.1" />
+      <text class="hf-anim hf-fade hf-b2" x="635" y="450" font-size="15" text-anchor="middle" font-family="JetBrains Mono, monospace" fill="#0f1114">OnSite / Access</text>
+      <text class="hf-anim hf-fade hf-b2" x="516" y="544" font-size="15" font-family="JetBrains Mono, monospace" fill="#525965">Topic Tagging</text>
+
+      <!-- Beat 3 -->
+      <line class="hf-anim hf-line hf-b3" pathLength="1" x1="780" y1="435" x2="842" y2="435" stroke="#0f1114" stroke-width="2.4" />
+      <polygon class="hf-anim hf-fade hf-b3" points="836,428 836,442 848,435" fill="#0f1114" />
+      <rect class="hf-anim hf-line hf-b3" pathLength="1" x="850" y="290" width="280" height="290" fill="none" stroke="#1e2a34" stroke-width="2" />
+      <text class="hf-anim hf-fade hf-b3" x="876" y="328" font-size="17" font-family="JetBrains Mono, monospace" fill="#1e2a34">03 · RANKING</text>
+      <text class="hf-anim hf-fade hf-b3" x="876" y="396" font-size="16" font-family="JetBrains Mono, monospace" fill="#0f1114">Sort &amp; Filter</text>
+      <text class="hf-anim hf-fade hf-b3" x="876" y="438" font-size="16" font-family="JetBrains Mono, monospace" fill="#0f1114">Recommendation Score</text>
+      <text class="hf-anim hf-fade hf-b3" x="876" y="544" font-size="15" font-family="JetBrains Mono, monospace" fill="#525965">LocalStorage Favorites</text>
+
+      <!-- Beat 4 -->
+      <line class="hf-anim hf-line hf-b4" pathLength="1" x1="1130" y1="435" x2="1192" y2="435" stroke="#8f4f47" stroke-width="2.6" />
+      <polygon class="hf-anim hf-fade hf-b4" points="1186,428 1186,442 1198,435" fill="#8f4f47" />
+      <rect class="hf-anim hf-line hf-b4" pathLength="1" x="1200" y="290" width="270" height="290" fill="#8f4f47" fill-opacity="0.06" stroke="#8f4f47" stroke-width="2" />
+      <text class="hf-anim hf-fade hf-b4" x="1226" y="328" font-size="17" font-family="JetBrains Mono, monospace" fill="#8f4f47">04 · SNAPSHOT</text>
+      <rect class="hf-anim hf-fade hf-b4" x="1230" y="376" width="210" height="92" fill="none" stroke="#8f4f47" stroke-width="1.6" />
+      <text class="hf-anim hf-fade hf-b4" x="1335" y="420" font-size="18" text-anchor="middle" font-family="Space Grotesk, sans-serif" fill="#8f4f47">Modal Preview</text>
+      <text class="hf-anim hf-fade hf-b4" x="1335" y="448" font-size="13" text-anchor="middle" font-family="JetBrains Mono, monospace" fill="#525965">exam &amp; problem list</text>
+      <text class="hf-anim hf-fade hf-b4" x="1226" y="544" font-size="15" font-family="JetBrains Mono, monospace" fill="#8f4f47">Deployed on Netlify</text>`;
   }
 
   return `

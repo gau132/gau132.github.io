@@ -5,17 +5,17 @@
  * - Product View (#project/<id>): Full-page 5-act product showcase
  */
 
-import { SITE_COPY } from '../data/profile.js?v=12';
-import { PROJECTS } from '../data/projects.js?v=12';
+import { SITE_COPY } from '../data/profile.js?v=13';
+import { PROJECTS } from '../data/projects.js?v=13';
 import {
   renderHeroMedia,
   renderWorksGallery,
   renderPreviewInner,
   renderAboutSection,
   renderFullProductPage,
-} from './render.js?v=12';
-import { renderChartSvg } from './charts.js?v=12';
-import { initSchematicPlayers } from './schematics.js?v=12';
+} from './render.js?v=13';
+import { renderChartSvg } from './charts.js?v=13';
+import { initSchematicPlayers } from './schematics.js?v=13';
 
 const state = {
   lang: 'zh',

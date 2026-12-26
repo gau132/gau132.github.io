@@ -1312,4 +1312,80 @@ export const PROJECTS = [
       },
     ],
   },
+
+  {
+    id: 'gpe-helper',
+    category: 'ai-hci',
+    featured: false,
+    status: 'published',
+    year: '2026',
+    domainLabel: {
+      zh: '網頁應用 · 資料分析',
+      en: 'Web App · Analytics',
+    },
+    title: {
+      zh: 'GPE 小幫手 2.0：程式檢定出題分析與快照',
+      en: 'GPE Helper 2.0: Exam Analytics & Problem Snapshots',
+    },
+    oneLiner: {
+      zh: '統計 GPE 2018 年以來歷史出題狀況、AC 率與出現頻率，支援推薦排序、收藏與題目快照瀏覽。',
+      en: 'Historical GPE exam analytics (2018+) with AC-rate sorting, frequency ranking, favorites, and problem snapshots.',
+    },
+    roleShort: {
+      zh: '維護與更新 GPE Helper 2.0 介面樣式與說明文字，整合爬蟲資料與快照檢視流程',
+      en: 'Maintained GPE Helper 2.0 fork styling, copy, and historical exam analytics workflow',
+    },
+    metrics: [
+      { label: { zh: '資料範圍', en: 'Dataset span' }, value: '2018–Present', accent: true },
+      { label: { zh: '核心功能', en: 'Features' }, value: 'Rank · Snapshot' },
+      { label: { zh: '技術架構', en: 'Stack' }, value: 'Python · Web UI' },
+    ],
+    demoUrl: 'https://github.com/gau132/gpe-helper2.0',
+    whatBuilt: {
+      zh: '為幫助備考策略化練習 GPE 程式檢定，基於開源專案 setsal/GPE-Helper 維護更新 2.0 版本：整合 Python 爬蟲（pybin）與自動化腳本（update.sh）彙整 2018 年起歷次考試與 2019 年起題目資料，並於前端提供 AC 率 / OnSite 次數 / Access 次數排序、推薦度計算、本地收藏與題目快照 Modal 檢視。',
+      en: 'Built on the open-source setsal/GPE-Helper repository, GPE Helper 2.0 pairs a Python crawler (`pybin` + `update.sh`) with a static analytics frontend covering GPE exams since 2018 — offering AC-rate and frequency sorting, recommendation scoring, local favorites, and problem snapshot modals.',
+    },
+    pao: {
+      problem: {
+        zh: '歷屆 GPE 考題分散在多場檢定紀錄中，備考時難以判斷高頻題型與實際難度。',
+        en: 'Past GPE problems are scattered across exam sessions, making frequency and difficulty hard to gauge.',
+      },
+      approach: {
+        zh: '透過 pybin 爬蟲與 update.sh 定期彙整歷史紀錄、分類與題目快照，搭配前端排序與推薦指標。',
+        en: 'Aggregated exam records, tags, and snapshots via Python crawlers feeding a sortable web dashboard.',
+      },
+      outcome: {
+        zh: '提供一站式歷屆考題查詢、推薦排序與快速快照預覽，並維持乾淨的介面樣式與說明。',
+        en: 'Delivers one-stop historical exam lookup, frequency sorting, and instant problem snapshot previews.',
+      },
+    },
+    myRole: {
+      zh: [
+        '維護 GPE Helper 2.0 分支（gau132/gpe-helper2.0），更新介面樣式與功能說明文字。',
+        '整合 pybin 爬蟲管線、update.sh 更新流程與 Netlify 靜態部署架構。',
+      ],
+      en: [
+        'Maintained the gau132/gpe-helper2.0 fork with updated styling and clearer descriptions.',
+        'Integrated the pybin crawler pipeline, update.sh workflow, and Netlify static deployment.',
+      ],
+    },
+    methods: [
+      {
+        layer: { zh: '資料擷取', en: 'Crawler' },
+        tech: 'Python, pybin, lxml, update.sh',
+        detail: {
+          zh: '自動化抓取 2018+ 歷次檢定紀錄、題目統計與快照內容。',
+          en: 'Automates extraction of exam history, problem statistics, and snapshots since 2018.',
+        },
+      },
+      {
+        layer: { zh: '前端與部署', en: 'Frontend & Deploy' },
+        tech: 'Frontend SPA, LocalStorage, Netlify',
+        detail: {
+          zh: '支援多欄位排序、瀏覽器收藏與題目快照 Modal 檢視。',
+          en: 'Multi-column sorting, browser favorites, and modal snapshot viewing deployed on Netlify.',
+        },
+      },
+    ],
+  },
 ];
