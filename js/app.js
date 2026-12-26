@@ -5,16 +5,17 @@
  * - Product View (#project/<id>): Full-page 5-act product showcase
  */
 
-import { SITE_COPY } from '../data/profile.js?v=7';
-import { PROJECTS } from '../data/projects.js?v=7';
+import { SITE_COPY } from '../data/profile.js?v=8';
+import { PROJECTS } from '../data/projects.js?v=8';
 import {
   renderHeroMedia,
   renderWorksGallery,
   renderPreviewInner,
   renderAboutSection,
   renderFullProductPage,
-} from './render.js?v=7';
-import { renderChartSvg } from './charts.js?v=7';
+} from './render.js?v=8';
+import { renderChartSvg } from './charts.js?v=8';
+import { initSchematicPlayers } from './schematics.js?v=8';
 
 const state = {
   lang: 'zh',
@@ -220,6 +221,7 @@ function renderAll() {
     const project = PROJECTS.find((p) => p.id === state.activeProjectId);
     if (project) {
       els.productView.innerHTML = renderFullProductPage(project, state.lang, state.activeChartMode);
+      initSchematicPlayers(els.productView);
     }
   }
   updateNavActive();
@@ -449,6 +451,7 @@ function showProductPage(projectId, pushHash = true) {
   state.activeChartMode = null;
 
   els.productView.innerHTML = renderFullProductPage(project, state.lang, null);
+  initSchematicPlayers(els.productView);
   els.homeView.hidden = true;
   els.aboutView.hidden = true;
   els.productView.hidden = false;
