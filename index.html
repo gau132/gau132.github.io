@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAU.LAB | 高浩哲 Hau-Je Gau</title>
+  <meta
+    name="description"
+    content="高浩哲 (Hau-Je Gau) 作品集：平行運算、Edge AI、網路系統與軟硬體互動設計。"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+</head>
+<body>
+  <header id="site-header" class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="#top" id="brand-home" class="brand-wordmark">GAU<span class="brand-dot">.</span>LAB</a>
+        <button id="back-catalog-btn" type="button" class="back-catalog-btn" hidden>
+          &larr; <span id="back-catalog-label">返回作品</span>
+        </button>
+      </div>
+
+      <nav id="primary-nav" class="header-nav" aria-label="Primary">
+        <a id="nav-works" class="nav-link is-active" href="#works">作品</a>
+        <a id="nav-about" class="nav-link" href="#about">關於</a>
+      </nav>
+
+      <div id="lang-switch" class="segmented segmented--compact" role="group" aria-label="Language">
+        <button type="button" class="segmented__option" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" class="segmented__option" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: QUIET STUDIO CYCLORAMA HOME + COMPACT INDEX SELECTOR -->
+  <main id="home-view">
+    <section id="top" class="home-hero" aria-labelledby="hero-title">
+      <div class="hero-watermark" aria-hidden="true">
+        <span>GAU</span>
+        <span>LAB</span>
+      </div>
+
+      <div class="container hero-frame">
+        <div class="hero-top-meta">
+          <span class="mono-label">SYS / HCI / ID — EST. 2020</span>
+          <span class="mono-label">TW · NYCU CS · NCKU ID × ES</span>
+        </div>
+
+        <div class="home-hero-grid">
+          <h1 id="hero-title" class="home-hero-title">高浩哲</h1>
+          <div class="home-hero-right">
+            <p id="hero-subtitle" class="home-hero-summary">
+              陽明交大資工碩士生，成大工業設計與工程科學雙主修。專注於平行運算、Edge AI、網路系統與軟硬體互動設計。
+            </p>
+            <a id="hero-cta" href="#works" class="hero-pill-cta">作品索引 &rarr;</a>
+          </div>
+        </div>
+
+        <div id="hero-media-mount"></div>
+
+        <div id="hero-trust-strip" class="hero-trust-strip" aria-label="Highlights">
+          <div class="trust-item">
+            <span class="trust-label">NYCU CS</span>
+            <span class="trust-sub">M.S. Student</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">NCKU ID × ES</span>
+            <span class="trust-sub">Double Major</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">24.53×</span>
+            <span class="trust-sub">CUDA CG Speedup</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">1.85×</span>
+            <span class="trust-sub">LLM Compile Gain</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">Best of the Best</span>
+            <span class="trust-sub">NCKU ID Exhibition</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="works" class="section section--index" aria-label="Works Index">
+      <div class="container">
+        <div class="works-toolbar">
+          <div class="works-toolbar-left">
+            <span id="works-index-range" class="mono-label">INDEX 01—14</span>
+            <h2 id="works-section-title" class="works-toolbar-title">作品索引</h2>
+          </div>
+          <div id="works-filter" class="segmented" role="group" aria-label="Category filter"></div>
+        </div>
+
+        <div id="works-mount"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: STANDALONE PROFILE / ARCHIVE (#about) -->
+  <section id="about-view" class="about-page" aria-labelledby="about-title" hidden>
+    <div class="container">
+      <div class="section-index-row">
+        <span class="mono-label">PROFILE / ARCHIVE</span>
+        <h1 id="about-title" class="section-title">關於與經歷</h1>
+      </div>
+      <div id="about-mount"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: FULL-PAGE PRODUCT LAUNCH VIEW (#project/<id>) -->
+  <article id="product-view" class="product-page" hidden></article>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div id="footer-left">高浩哲 Hau-Je Gau</div>
+      <div id="footer-right" class="mono-label">NYCU CS · NCKU ID × ES</div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

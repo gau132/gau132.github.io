@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAU.LAB — 背景材質與光影比較展示板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-bottom: 92px;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .wrap {
+      width: min(1320px, 100% - 48px);
+      margin-inline: auto;
+    }
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      background: rgba(238,240,242,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line-hairline);
+    }
+    .top-bar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.04em; }
+    .brand span { color: var(--accent); }
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2px;
+    }
+
+    .intro {
+      padding-block: 34px 24px;
+      border-bottom: 1px solid var(--line-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .intro h1 {
+      margin: 6px 0 8px;
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .intro p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+      max-width: 60ch;
+    }
+    .slider-box {
+      padding: 12px 16px;
+      background: var(--bg-white);
+      border: 1px solid var(--line-hairline);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .slider-box input { accent-color: var(--ink-primary); width: 140px; }
+
+    /* Grid of 6 Live Hero Previews */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      padding-block: 30px;
+    }
+    .card {
+      background: var(--bg-white);
+      border: 1px solid var(--line-hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 180ms, box-shadow 180ms;
+    }
+    .card.is-picked {
+      border-color: var(--ink-primary);
+      box-shadow: 0 0 0 1.5px var(--ink-primary);
+    }
+
+    .preview {
+      position: relative;
+      height: 300px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      align-items: center;
+      padding: 26px 28px;
+      background: linear-gradient(180deg, #d7dbe0 0%, #eff1f3 100%);
+    }
+    .preview-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .preview-fg {
+      position: relative;
+      z-index: 2;
+    }
+    .pv-wm {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7.5rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      color: rgba(15,17,20,0.032);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .pv-title {
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin: 6px 0 8px;
+    }
+    .pv-sub {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+      max-width: 28ch;
+      margin: 0;
+    }
+    .pv-img {
+      height: 235px;
+      width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 20px rgba(15,17,20,0.14));
+      justify-self: center;
+    }
+
+    /* Individual Texture Treatments */
+    /* V1: Pure Cyclorama */
+    .bg-v1 {
+      background: radial-gradient(ellipse 68% 60% at 62% 50%, rgba(255,255,255,0.78), transparent 72%);
+    }
+    /* V2: Fair-faced concrete */
+    .bg-v2 {
+      background: url('./assets/bg/concrete-hero.jpg') center/cover repeat;
+      mix-blend-mode: multiply;
+      opacity: var(--tex-op, 0.28);
+    }
+    /* V3: Architectural sweeping curve */
+    .bg-v3 {
+      background: url('./assets/bg/arch-gray.jpg') right bottom/cover no-repeat;
+      mask-image: linear-gradient(120deg, transparent 15%, #000 90%);
+      -webkit-mask-image: linear-gradient(120deg, transparent 15%, #000 90%);
+      mix-blend-mode: multiply;
+      opacity: var(--tex-op, 0.28);
+    }
+    /* V4: Drafting grid + fine studio grain */
+    .bg-v4 {
+      background-image:
+        linear-gradient(rgba(15,17,20,0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,17,20,0.09) 1px, transparent 1px),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+      background-size: 32px 32px, 32px 32px, 160px 160px;
+      mask-image: radial-gradient(ellipse 80% 75% at 50% 50%, #000 10%, transparent 90%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 50%, #000 10%, transparent 90%);
+      opacity: var(--tex-op, 0.55);
+    }
+    /* V5: Brushed aluminum sheen */
+    .bg-v5 {
+      background: url('./assets/bg/brushed-metal-dark.jpg') center/cover no-repeat;
+      filter: brightness(1.45) contrast(0.9);
+      mix-blend-mode: multiply;
+      opacity: var(--tex-op, 0.28);
+    }
+    /* V6: Obsidian dark studio */
+    .preview--dark {
+      background: linear-gradient(180deg, #0c0e11 0%, #15191f 100%);
+      color: #f2f4f6;
+    }
+    .preview--dark .pv-sub { color: #9aa3af; }
+    .preview--dark .pv-wm { color: rgba(255,255,255,0.032); }
+    .preview--dark .pv-img { filter: drop-shadow(0 18px 28px rgba(0,0,0,0.55)) brightness(0.96); }
+    .bg-v6 {
+      background: url('./assets/bg/brushed-metal-dark.jpg') center/cover no-repeat;
+      mix-blend-mode: screen;
+      opacity: var(--tex-op, 0.24);
+    }
+
+    .card-foot {
+      padding: 16px 20px;
+      border-top: 1px solid var(--line-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-foot h2 {
+      margin: 0 0 2px;
+      font-size: 0.98rem;
+    }
+    .card-foot p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+    .card-foot a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(44,67,82,0.3);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+    .pick-btn {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--bg-white);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card.is-picked .pick-btn {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #fff;
+    }
+
+    .selection-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #0e1013;
+      color: #f2f4f6;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      padding: 14px 0;
+    }
+    .selection-bar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .copy-sel {
+      padding: 8px 18px;
+      background: #f2f4f6;
+      color: #0e1013;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="wrap">
+      <div class="brand">GAU<span>.</span>LAB <span class="mono" style="margin-left:10px;color:var(--ink-muted)">BACKGROUND TEXTURE DEMO</span></div>
+      <a class="back-link" href="./index.html">&larr; 返回主網站</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <div class="mono" style="color:var(--ink-muted)">6 STUDIO TEXTURE &amp; LIGHTING COMPARISONS</div>
+        <h1>背景材質與光影比較展示板</h1>
+        <p>直接在真實的 <strong>GAU.LAB Hero</strong> 上比較 6 種背景層次。拖動右側滑桿可以即時調整材質濃淡；選好你要套用到「首頁 Hero / 深色工程段 / About」的版本，再點底部複製給我即可。</p>
+      </div>
+      <div class="slider-box">
+        <span>材質濃度</span>
+        <input type="range" id="op-range" min="0" max="60" value="28" />
+        <span id="op-val" style="min-width:34px;color:var(--ink-primary)">28%</span>
+      </div>
+    </section>
+
+    <section class="grid" id="demo-grid">
+      <!-- V1 -->
+      <article class="card" data-choice="V1 純淨棚拍（Pure Cyclorama）">
+        <div class="preview">
+          <div class="preview-bg bg-v1"></div>
+          <div class="pv-wm">GAU</div>
+          <div class="preview-fg">
+            <span class="mono" style="color:var(--ink-muted)">V1 · CLEANEST</span>
+            <div class="pv-title">高浩哲</div>
+            <p class="pv-sub">最接近 Controlboard 的純淨冷灰棚拍柔光，主體對比最高。</p>
+          </div>
+          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
+        </div>
+        <div class="card-foot">
+          <div>
+            <h2>V1 · 純淨棚拍（Pure Cyclorama）</h2>
+            <p>無圖片雜訊，最耐看、載入最快。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+      </article>
+
+      <!-- V2 -->
+      <article class="card" data-choice="V2 清水模建築混凝土">
+        <div class="preview">
+          <div class="preview-bg bg-v2"></div>
+          <div class="pv-wm">GAU</div>
+          <div class="preview-fg">
+            <span class="mono" style="color:var(--ink-muted)">V2 · CONCRETE</span>
+            <div class="pv-title">高浩哲</div>
+            <p class="pv-sub">安藤忠雄式清水模圓孔質感，增加工業設計工作室的建築厚度。</p>
+          </div>
+          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
+        </div>
+        <div class="card-foot">
+          <div>
+            <h2>V2 · 清水模建築混凝土</h2>
+            <p><a href="https://unsplash.com/s/photos/grey-concrete" target="_blank" rel="noopener">找更多高解析清水模圖 ↗</a></p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+      </article>
+
+      <!-- V3 -->
+      <article class="card" data-choice="V3 建築曲面光影">
+        <div class="preview">
+          <div class="preview-bg bg-v3"></div>
+          <div class="pv-wm">GAU</div>
+          <div class="preview-fg">
+            <span class="mono" style="color:var(--ink-muted)">V3 · SCULPTURAL</span>
+            <div class="pv-title">高浩哲</div>
+            <p class="pv-sub">右側斜向淡出曲面建築，增加流動感與景深。</p>
+          </div>
+          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
+        </div>
+        <div class="card-foot">
+          <div>
+            <h2>V3 · 建築曲面光影</h2>
+            <p><a href="https://unsplash.com/s/photos/minimalist-architecture-black-and-white" target="_blank" rel="noopener">找更多建築光影圖 ↗</a></p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+      </article>
+
+      <!-- V4 -->
+      <article class="card" data-choice="V4 精密製圖方格＋紙紋">
+        <div class="preview">
+          <div class="preview-bg bg-v4"></div>
+          <div class="pv-wm">GAU</div>
+          <div class="preview-fg">
+            <span class="mono" style="color:var(--ink-muted)">V4 · BLUEPRINT</span>
+            <div class="pv-title">高浩哲</div>
+            <p class="pv-sub">純向量製圖網格搭配極細紙張顆粒，完全免擔心圖片模糊。</p>
+          </div>
+          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
+        </div>
+        <div class="card-foot">
+          <div>
+            <h2>V4 · 精密製圖方格＋紙紋</h2>
+            <p>無限解析度、零版權疑慮。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+      </article>
+
+      <!-- V5 -->
+      <article class="card" data-choice="V5 斜向拉絲金屬（淺灰）">
+        <div class="preview">
+          <div class="preview-bg bg-v5"></div>
+          <div class="pv-wm">GAU</div>
+          <div class="preview-fg">
+            <span class="mono" style="color:var(--ink-muted)">V5 · ALUMINUM</span>
+            <div class="pv-title">高浩哲</div>
+            <p class="pv-sub">霧面陽極鋁拉絲反光，呼應硬體與機構開發背景。</p>
+          </div>
+          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
+        </div>
+        <div class="card-foot">
+          <div>
+            <h2>V5 · 斜向拉絲金屬（淺灰）</h2>
+            <p><a href="https://unsplash.com/s/photos/brushed-metal" target="_blank" rel="noopener">找更多高解析金屬拉絲圖 ↗</a></p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+      </article>
+
+      <!-- V6 -->
+      <article class="card" data-choice="V6 霧黑陽極鋁板（深色棚拍）">
+        <div class="preview preview--dark">
+          <div class="preview-bg bg-v6"></div>
+          <div class="pv-wm">GAU</div>
+          <div class="preview-fg">
+            <span class="mono" style="color:#a6bfce">V6 · OBSIDIAN</span>
+            <div class="pv-title">高浩哲</div>
+            <p class="pv-sub">高對比霧黑拉絲棚拍，硬體主體更突出（適合深色工程段或暗色版）。</p>
+          </div>
+          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
+        </div>
+        <div class="card-foot">
+          <div>
+            <h2>V6 · 霧黑陽極鋁板（深色棚拍）</h2>
+            <p><a href="https://unsplash.com/s/photos/dark-metal-texture" target="_blank" rel="noopener">找更多深色金屬圖 ↗</a></p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="selection-bar">
+    <div class="wrap">
+      <div class="mono" id="sel-summary">已選擇 0 個背景版本</div>
+      <button type="button" class="copy-sel" id="copy-sel">複製我的選擇</button>
+    </div>
+  </div>
+
+  <script>
+    const opRange = document.getElementById('op-range');
+    const opVal = document.getElementById('op-val');
+    opRange.addEventListener('input', () => {
+      const v = Number(opRange.value);
+      opVal.textContent = `${v}%`;
+      document.documentElement.style.setProperty('--tex-op', (v / 100).toFixed(2));
+    });
+
+    const picked = new Set();
+    const summary = document.getElementById('sel-summary');
+    const copyBtn = document.getElementById('copy-sel');
+    document.querySelectorAll('.card').forEach((card) => {
+      const btn = card.querySelector('.pick-btn');
+      const label = card.dataset.choice;
+      btn.addEventListener('click', () => {
+        if (picked.has(label)) {
+          picked.delete(label);
+          card.classList.remove('is-picked');
+          btn.textContent = '+ 選擇';
+        } else {
+          picked.add(label);
+          card.classList.add('is-picked');
+          btn.textContent = '✓ 已選';
+        }
+        summary.textContent = `已選擇 ${picked.size} 個背景版本（濃度 ${opRange.value}%）`;
+      });
+    });
+
+    copyBtn.addEventListener('click', () => {
+      const text = picked.size
+        ? `我選這些背景材質（濃度 ${opRange.value}%）：\n` + Array.from(picked).map((x) => '- ' + x).join('\n')
+        : '（尚未勾選）';
+      navigator.clipboard?.writeText(text).catch(() => {});
+      copyBtn.textContent = '✓ 已複製';
+      setTimeout(() => (copyBtn.textContent = '複製我的選擇'), 1500);
+    });
+  </script>
+</body>
+</html>

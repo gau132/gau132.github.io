@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAU.LAB — Systems &amp; Networking Interactive Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-bottom: 90px;
+      background: #0b0d10;
+      color: #eef1f5;
+      font-family: var(--font-body);
+      background-image:
+        radial-gradient(ellipse 70% 40% at 50% 0%, rgba(110, 140, 160, 0.14), transparent 70%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .wrap {
+      width: min(1320px, 100% - 48px);
+      margin-inline: auto;
+    }
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      background: rgba(11,13,16,0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .top-bar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.05em; }
+    .brand span { color: #a6bfce; }
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #9ba5b4;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.28);
+      padding-bottom: 2px;
+    }
+    .back-link:hover { color: #fff; }
+
+    .intro {
+      padding-block: 42px 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .intro h1 {
+      margin: 8px 0 8px;
+      font-size: clamp(1.65rem, 3.2vw, 2.4rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .intro p {
+      margin: 0;
+      color: #9ba5b4;
+      max-width: 66ch;
+      font-size: 0.94rem;
+    }
+
+    .lab-sec {
+      padding-block: 38px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .sec-head h2 {
+      margin: 4px 0 0;
+      font-size: 1.38rem;
+      letter-spacing: -0.02em;
+    }
+
+    /* High-Tech Obsidian Card Surface */
+    .panel {
+      background: #11151a;
+      border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 22px 48px -28px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .panel-bar {
+      padding: 10px 16px;
+      background: #171c23;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #8b95a5;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7fb4d0;
+      box-shadow: 0 0 8px rgba(127,180,208,0.8);
+      margin-right: 7px;
+    }
+
+    /* LAB 1: npshell + Kernel Pipe Graph */
+    .shell-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.62fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .term-out {
+      padding: 16px 18px;
+      min-height: 270px;
+      max-height: 320px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .term-out .prompt { color: #a6bfce; }
+    .term-out .dim { color: #5f6a79; }
+    .term-out .ok { color: #9cd4b5; }
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: #0d1014;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    .term-input-row span { color: #a6bfce; }
+    #term-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #f4f7fa;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .quick-cmds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .q-btn {
+      padding: 5px 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #cfd6e0;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .q-btn:hover {
+      background: #a6bfce;
+      border-color: #a6bfce;
+      color: #0b0d10;
+    }
+
+    /* Right Kernel Inspector */
+    .inspector-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .proc-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      min-height: 36px;
+    }
+    .proc-node {
+      padding: 4px 9px;
+      border: 1px solid rgba(166,191,206,0.45);
+      background: rgba(166,191,206,0.12);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #e6eef4;
+      animation: nodePop 240ms cubic-bezier(0.22,1,0.36,1);
+    }
+    @keyframes nodePop {
+      from { opacity: 0; transform: translateY(4px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pipe-slot {
+      padding: 8px 10px;
+      border: 1px solid rgba(166,191,206,0.4);
+      background: rgba(166,191,206,0.09);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .pipe-empty {
+      padding: 10px;
+      border: 1px dashed rgba(255,255,255,0.15);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #6c7684;
+      text-align: center;
+    }
+    .fd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+    .fd-cell {
+      padding: 6px 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 3px;
+      background: #0d1014;
+      color: #9ba5b4;
+    }
+    .fd-cell strong { color: #a6bfce; display: block; }
+
+    /* LAB 2: Dual-Mode RWG / BBS Topology Visualizer */
+    .mode-switch {
+      display: inline-flex;
+      background: #171c23;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 4px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      padding: 6px 13px;
+      border: none;
+      background: transparent;
+      color: #8b95a5;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .mode-btn.is-active {
+      background: #a6bfce;
+      color: #0b0d10;
+      font-weight: 600;
+    }
+
+    .bbs-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: 18px;
+    }
+    .topo-canvas {
+      padding: 24px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      position: relative;
+    }
+    .topo-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .client-node {
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 5px;
+      background: #0d1014;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      transition: all 220ms ease;
+    }
+    .client-node.is-flash {
+      border-color: #a6bfce;
+      background: rgba(166,191,206,0.15);
+      box-shadow: 0 0 18px rgba(166,191,206,0.28);
+    }
+    .client-node small { color: #6c7684; display: block; margin-top: 2px; font-size: 9.5px; }
+
+    .server-core {
+      padding: 18px;
+      border: 1px solid rgba(166,191,206,0.35);
+      background: rgba(166,191,206,0.06);
+      border-radius: 6px;
+      text-align: center;
+      font-family: var(--font-mono);
+      transition: all 220ms ease;
+    }
+    .server-core.is-flash {
+      background: rgba(166,191,206,0.18);
+      box-shadow: 0 0 24px rgba(166,191,206,0.24);
+    }
+    .server-core strong { font-size: 0.9rem; color: #f2f5f9; }
+    .server-core span { display: block; margin-top: 4px; font-size: 10.5px; color: #a6bfce; }
+
+    .syscall-log {
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.75;
+      color: #a9b4c4;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .syscall-log .hi { color: #a6bfce; }
+    .syscall-log .dim { color: #596372; }
+
+    @media (max-width: 980px) {
+      .shell-grid, .bbs-grid { grid-template-columns: 1fr; }
+      .topo-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="wrap">
+      <div class="brand">GAU<span>.</span>LAB <span class="mono" style="margin-left:10px;color:#8b95a5">SYSTEMS &amp; NETWORKING LAB</span></div>
+      <a class="back-link" href="./index.html">&larr; 返回主網站</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div class="mono" style="color:#a6bfce">NYCU NETWORK PROGRAMMING · INTERACTIVE RECREATION</div>
+      <h1>高質感深色系統實驗室：npshell × 併發 RWG / BBS 伺服器</h1>
+      <p>聚焦在你實際做過的 <strong>Unix Shell 管線（Project 1）</strong> 與 <strong>雙模式併發遠端協作 / BBS 伺服器（Project 2）</strong>。拿掉多餘裝飾，改用霧黑毛玻璃、即時核心狀態面板與動態 Syscall 追蹤，讓底層系統作品看起來像真正的精密儀器。</p>
+    </section>
+
+    <!-- LAB 1: npshell -->
+    <section class="lab-sec">
+      <div class="sec-head">
+        <div>
+          <span class="mono" style="color:#a6bfce">LAB 01 · NP PROJECT 1</span>
+          <h2>npshell 互動終端機 × 即時管線核心檢視器</h2>
+        </div>
+        <span class="mono" style="color:#8b95a5">↑ / ↓ HISTORY · |1 |2 NUMBERED PIPE</span>
+      </div>
+
+      <div class="shell-grid">
+        <div class="panel">
+          <div class="panel-bar">
+            <span><i class="status-dot"></i>npshell — fd/fork/pipe runtime</span>
+            <span>READY</span>
+          </div>
+          <div class="term-out" id="term-out"></div>
+          <form class="term-input-row" id="term-form">
+            <span>%</span>
+            <input id="term-input" type="text" autocomplete="off" placeholder="輸入指令，例如：cat notes | number |2" />
+          </form>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-bar"><span>KERNEL PIPELINE INSPECTOR</span><span>LIVE</span></div>
+          <div class="inspector-body">
+            <div>
+              <div class="mono" style="color:#8b95a5;margin-bottom:6px">LAST EXEC GRAPH (fork/exec)</div>
+              <div class="proc-flow" id="proc-flow"><span class="mono" style="color:#5f6a79">IDLE</span></div>
+            </div>
+            <div>
+              <div class="mono" style="color:#8b95a5;margin-bottom:6px">NUMBERED PIPE QUEUE</div>
+              <div id="pipe-slots" style="display:flex;flex-direction:column;gap:6px">
+                <div class="pipe-empty">NO BUFFERED PIPES</div>
+              </div>
+            </div>
+            <div>
+              <div class="mono" style="color:#8b95a5;margin-bottom:6px">DESCRIPTOR TABLE</div>
+              <div class="fd-grid">
+                <div class="fd-cell"><strong>FD 0</strong>STDIN</div>
+                <div class="fd-cell"><strong>FD 1</strong>STDOUT</div>
+                <div class="fd-cell"><strong>FD 2</strong>STDERR</div>
+              </div>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:#8b95a5;border-top:1px solid rgba(255,255,255,0.08);padding-top:10px" id="env-box"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="quick-cmds">
+        <button type="button" class="q-btn" data-cmd="help">help</button>
+        <button type="button" class="q-btn" data-cmd="ls">ls</button>
+        <button type="button" class="q-btn" data-cmd="cat notes | number | count">cat notes | number | count</button>
+        <button type="button" class="q-btn" data-cmd="cat notes |2">cat notes |2</button>
+        <button type="button" class="q-btn" data-cmd="whoami">whoami</button>
+        <button type="button" class="q-btn" data-cmd="upper">upper（接收 |1）</button>
+        <button type="button" class="q-btn" data-cmd="grep cuda">grep cuda</button>
+        <button type="button" class="q-btn" data-cmd="setenv MODE ASYNC">setenv MODE ASYNC</button>
+        <button type="button" class="q-btn" data-cmd="clear">clear</button>
+      </div>
+    </section>
+
+    <!-- LAB 2: Dual-Mode RWG / BBS Server -->
+    <section class="lab-sec">
+      <div class="sec-head">
+        <div>
+          <span class="mono" style="color:#a6bfce">LAB 02 · NP PROJECT 2</span>
+          <h2>雙模式併發 RWG / BBS 伺服器拓樸模擬</h2>
+        </div>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn is-active" data-mode="single">SINGLE-PROCESS (select)</button>
+          <button type="button" class="mode-btn" data-mode="fork">MULTI-PROCESS (fork + SHM/FIFO)</button>
+        </div>
+      </div>
+
+      <div class="bbs-grid">
+        <div class="panel">
+          <div class="panel-bar">
+            <span><i class="status-dot"></i>rwg_server : 7001</span>
+            <span id="srv-mode-tag">EVENT LOOP</span>
+          </div>
+          <div class="topo-canvas">
+            <div class="topo-row">
+              <div class="client-node" id="c-1">USER #1 · hauje<small>fd=4 · 127.0.0.1:51012</small></div>
+              <div class="client-node" id="c-2">USER #2 · bob<small>fd=5 · 127.0.0.1:51018</small></div>
+              <div class="client-node" id="c-3">USER #3 · alice<small>fd=6 · 127.0.0.1:51025</small></div>
+            </div>
+
+            <div class="server-core" id="server-core">
+              <strong id="srv-title">Single-Process Event Loop (select)</strong>
+              <span id="srv-desc">All user tables &amp; user-pipes live inside one address space · zero IPC copy</span>
+            </div>
+
+            <div class="quick-cmds" style="margin-top:0;justify-content:center">
+              <button type="button" class="q-btn" id="act-yell">yell "hello world"（廣播全體）</button>
+              <button type="button" class="q-btn" id="act-tell">tell #2 "hi bob"（私訊）</button>
+              <button type="button" class="q-btn" id="act-pipe">ls &gt;2（User Pipe #1 → #2）</button>
+              <button type="button" class="q-btn" id="act-join">新連線 + fork / fd 註冊</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-bar"><span>SYSCALL TRACE LOG</span><button type="button" id="clr-log" style="background:none;border:none;color:#8b95a5;cursor:pointer;font-family:var(--font-mono);font-size:10px">CLEAR</button></div>
+          <div class="syscall-log" id="syscall-log"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== LAB 1: npshell =====
+    const termOut = document.getElementById('term-out');
+    const termForm = document.getElementById('term-form');
+    const termInput = document.getElementById('term-input');
+    const procFlow = document.getElementById('proc-flow');
+    const pipeSlots = document.getElementById('pipe-slots');
+    const envBox = document.getElementById('env-box');
+
+    const env = { PATH: 'bin:.', USER: 'hauje', MODE: 'SYNC' };
+    const files = {
+      notes: 'cuda sparse cg 24.53x\nedge ai onnx int8\nnpshell numbered pipe\nrwg shm fifo ipc',
+      readme: 'NYCU Network Programming P1 — Web npshell',
+    };
+    const numberedPipes = new Map();
+    const history = [];
+    let histPtr = -1;
+
+    const renderInspector = (stages = [], numPipe = 0) => {
+      if (stages.length) {
+        const html = stages.map((s) => `<span class="proc-node">${s.split(' ')[0]}</span>`).join('<span style="color:#6c7684">→</span>');
+        procFlow.innerHTML = html + (numPipe ? `<span style="color:#6c7684">→</span><span class="proc-node" style="border-color:#a6bfce">|${numPipe}</span>` : '');
+      }
+      if (!numberedPipes.size) {
+        pipeSlots.innerHTML = '<div class="pipe-empty">NO BUFFERED PIPES</div>';
+      } else {
+        pipeSlots.innerHTML = Array.from(numberedPipes.entries())
+          .sort((a, b) => a[0] - b[0])
+          .map(([k, v]) => `<div class="pipe-slot"><strong style="color:#a6bfce">|${k}</strong> · drains in ${k} cmd<div style="color:#8b95a5;margin-top:2px">${v.trim().slice(0, 48)}${v.trim().length > 48 ? '…' : ''}</div></div>`)
+          .join('');
+      }
+      envBox.innerHTML = Object.entries(env).map(([k, v]) => `${k}=<span style="color:#eef1f5">${v}</span>`).join('  ·  ');
+    };
+
+    const print = (text, cls = '') => {
+      const div = document.createElement('div');
+      if (cls) div.className = cls;
+      div.textContent = text;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    };
+
+    const runSingle = (cmdStr, stdin = '') => {
+      const parts = cmdStr.trim().split(/\s+/);
+      const cmd = parts[0], args = parts.slice(1);
+      if (cmd === 'help') return 'Built-ins: setenv K V, printenv K, clear\nCommands:  ls, cat <file>, count, number, upper, grep <kw>, whoami\nPiping:    cmd1 | cmd2   |   Numbered pipe: cmd |1  or  cmd |2';
+      if (cmd === 'ls') return Object.keys(files).join('  ');
+      if (cmd === 'whoami') return env.USER;
+      if (cmd === 'cat') return files[args[0]] ?? `cat: ${args[0]}: No such file`;
+      if (cmd === 'count') return `${stdin.trim().split(/\s+/).filter(Boolean).length} words / ${stdin.trim().split('\n').filter(Boolean).length} lines`;
+      if (cmd === 'number') return stdin.trim().split('\n').map((l, i) => `${String(i + 1).padStart(2, ' ')}  ${l}`).join('\n');
+      if (cmd === 'upper') return stdin.toUpperCase();
+      if (cmd === 'grep') return stdin.split('\n').filter((l) => l.includes(args[0] || '')).join('\n');
+      if (cmd === 'setenv') { if (args[0]) env[args[0]] = args[1] || ''; return ''; }
+      if (cmd === 'printenv') return env[args[0]] ?? '';
+      return `Unknown command: ${cmd}`;
+    };
+
+    const execLine = (raw) => {
+      const line = raw.trim();
+      if (!line) return;
+      history.push(line); histPtr = history.length;
+      print(`% ${line}`, 'prompt');
+      if (line === 'clear') { termOut.innerHTML = ''; renderInspector([], 0); return; }
+
+      let stdin = '';
+      const nextMap = new Map();
+      for (const [k, v] of numberedPipes.entries()) {
+        if (k === 1) stdin += v;
+        else nextMap.set(k - 1, v);
+      }
+      numberedPipes.clear();
+      for (const [k, v] of nextMap.entries()) numberedPipes.set(k, v);
+
+      let numPipe = 0, clean = line;
+      const m = line.match(/\|(\d+)\s*$/);
+      if (m) { numPipe = Number(m[1]); clean = line.slice(0, m.index).trim(); }
+      const stages = clean.split('|').map((s) => s.trim()).filter(Boolean);
+      let data = stdin;
+      for (const s of stages) data = runSingle(s, data);
+
+      if (numPipe > 0) {
+        numberedPipes.set(numPipe, (numberedPipes.get(numPipe) || '') + data + '\n');
+        print(`[pipe buffered → |${numPipe}]`, 'ok');
+      } else if (data) {
+        print(data);
+      }
+      renderInspector(stages, numPipe);
+    };
+
+    print('npshell online. Try "cat notes |2", then "whoami", then "upper".', 'dim');
+    renderInspector();
+
+    termForm.addEventListener('submit', (e) => { e.preventDefault(); execLine(termInput.value); termInput.value = ''; });
+    termInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); histPtr = Math.max(0, histPtr - 1); termInput.value = history[histPtr]; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); histPtr = Math.min(history.length, histPtr + 1); termInput.value = history[histPtr] || ''; }
+    });
+    document.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => execLine(b.dataset.cmd)));
+
+    // ===== LAB 2: Dual-Mode RWG / BBS Visualizer =====
+    let mode = 'single';
+    const srvTag = document.getElementById('srv-mode-tag');
+    const srvTitle = document.getElementById('srv-title');
+    const srvDesc = document.getElementById('srv-desc');
+    const srvCore = document.getElementById('server-core');
+    const logEl = document.getElementById('syscall-log');
+
+    const log = (msg, hi = false) => {
+      const d = document.createElement('div');
+      const ts = new Date().toTimeString().slice(0, 8);
+      d.innerHTML = `<span class="dim">${ts}</span>  <span class="${hi ? 'hi' : ''}">${msg}</span>`;
+      logEl.appendChild(d);
+      logEl.scrollTop = logEl.scrollHeight;
+    };
+
+    const flash = (ids) => {
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('is-flash');
+        setTimeout(() => el.classList.remove('is-flash'), 480);
+      });
+    };
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        mode = btn.dataset.mode;
+        if (mode === 'single') {
+          srvTag.textContent = 'EVENT LOOP';
+          srvTitle.textContent = 'Single-Process Event Loop (select)';
+          srvDesc.textContent = 'All user tables & user-pipes live inside one address space · zero IPC copy';
+          log('mode → single-process concurrent (FD_SET / select)', true);
+        } else {
+          srvTag.textContent = 'FORK + IPC';
+          srvTitle.textContent = 'Multi-Process Concurrent (fork + SHM / FIFO)';
+          srvDesc.textContent = '1 child process per client · broadcasts via Shared Memory + SIGUSR1';
+          log('mode → multi-process concurrent (shm_open + mkfifo)', true);
+        }
+      });
+    });
+
+    document.getElementById('act-yell').addEventListener('click', () => {
+      flash(['server-core', 'c-1', 'c-2', 'c-3']);
+      if (mode === 'single') {
+        log('select() wake fd=4 → yell "hello world"', true);
+        log('send(fd=4), send(fd=5), send(fd=6) [in-process]');
+      } else {
+        log('child#1 shm_write(msg_buf, "hello world")', true);
+        log('kill(pid#2, SIGUSR1); kill(pid#3, SIGUSR1);');
+      }
+    });
+
+    document.getElementById('act-tell').addEventListener('click', () => {
+      flash(['c-1', 'server-core', 'c-2']);
+      if (mode === 'single') {
+        log('tell #2 "hi bob" → lookup user[2].fd=5', true);
+        log('send(fd=5, "*** hauje told you ***: hi bob")');
+      } else {
+        log('child#1 → shm_write(slot[2]) + kill(pid#2, SIGUSR1)', true);
+        log('child#2 sig_handler() → read(shm) → write(sock)');
+      }
+    });
+
+    document.getElementById('act-pipe').addEventListener('click', () => {
+      flash(['c-1', 'server-core', 'c-2']);
+      if (mode === 'single') {
+        log('pipe(user_pipe[1][2]) → dup2(wfd, STDOUT)', true);
+        log('ready for USER #2 to consume with <1');
+      } else {
+        log('mkfifo("/tmp/user_pipe_1_2", 0600)', true);
+        log('open(fifo, O_WRONLY) + signal user#2 reader');
+      }
+    });
+
+    document.getElementById('act-join').addEventListener('click', () => {
+      flash(['server-core', 'c-3']);
+      if (mode === 'single') {
+        log('accept(listen_fd) → fd=6 added to FD_SET', true);
+      } else {
+        log('accept(listen_fd) → fork() child pid=4812', true);
+        log('signal(SIGCHLD, reap_zombie) armed');
+      }
+    });
+
+    document.getElementById('clr-log').addEventListener('click', () => { logEl.innerHTML = ''; });
+    log('rwg_server listening on 0.0.0.0:7001', true);
+    log('3 clients attached (hauje, bob, alice)');
+  </script>
+</body>
+</html>

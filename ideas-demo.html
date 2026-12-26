@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAU.LAB — 專案內頁排版與敘事選擇板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-bottom: 100px;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .wrap {
+      width: min(1260px, 100% - 48px);
+      margin-inline: auto;
+    }
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      background: rgba(238,240,242,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line-hairline);
+    }
+    .top-bar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.04em; }
+    .brand span { color: var(--accent); }
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2px;
+    }
+    .intro {
+      padding-block: 42px 30px;
+      border-bottom: 1px solid var(--line-hairline);
+    }
+    .intro h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .intro p {
+      margin: 0;
+      color: var(--ink-secondary);
+      max-width: 64ch;
+      font-size: 0.94rem;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-block: 34px;
+    }
+    .card {
+      background: var(--bg-white);
+      border: 1px solid var(--line-hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+    .card.is-picked {
+      border-color: var(--ink-primary);
+      box-shadow: 0 0 0 1px var(--ink-primary);
+    }
+    .card-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line-hairline);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .card-head h2 {
+      margin: 4px 0 3px;
+      font-size: 1.05rem;
+      letter-spacing: -0.015em;
+    }
+    .card-head p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+    .pick-btn {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--bg-white);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card.is-picked .pick-btn {
+      background: var(--ink-primary);
+      color: var(--bg-white);
+      border-color: var(--ink-primary);
+    }
+    .stage {
+      padding: 24px;
+      background: #f4f5f7;
+    }
+    .stage--dark {
+      background: #0e1013;
+      color: #f2f4f6;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* 1. 3-Col Problem / Approach / Outcome */
+    .pao-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1.5px solid var(--ink-primary);
+      background: var(--bg-white);
+    }
+    .pao-col {
+      padding: 20px 22px;
+      border-right: 1px solid var(--line-hairline);
+    }
+    .pao-col:last-child { border-right: none; }
+    .pao-col p {
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+    }
+
+    /* 2. Bottleneck -> Decision */
+    .trade-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid rgba(255,255,255,0.14);
+    }
+    .trade-row {
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .trade-arrow {
+      text-align: center;
+      font-family: var(--font-mono);
+      color: #a6bfce;
+      font-size: 16px;
+    }
+    .trade-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #8f96a0;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .trade-tag--fix { color: #a6bfce; }
+
+    /* 3. Asymmetric Magazine Gallery */
+    .mag-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 16px;
+    }
+    .mag-big, .mag-small {
+      background: var(--bg-white);
+      border: 1px solid var(--line-hairline);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mag-big img {
+      width: 100%;
+      height: 280px;
+      object-fit: contain;
+      background: linear-gradient(180deg, #dde1e6, #eef0f2);
+      padding: 16px;
+    }
+    .mag-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .mag-small img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+    }
+    .fig-cap {
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-secondary);
+      border-top: 1px solid var(--line-hairline);
+    }
+
+    /* 4. Metadata Strip */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--line-hairline);
+      border-bottom: 1px solid var(--line-hairline);
+      background: var(--bg-white);
+    }
+    .meta-cell {
+      padding: 14px 16px;
+      border-right: 1px solid var(--line-hairline);
+    }
+    .meta-cell:last-child { border-right: none; }
+    .meta-cell .k {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+    }
+    .meta-cell .v {
+      margin-top: 4px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    /* 5. Takeaway / Reflection */
+    .takeaway-box {
+      padding: 20px 24px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-white);
+      border-top: 1px solid var(--line-hairline);
+      border-right: 1px solid var(--line-hairline);
+      border-bottom: 1px solid var(--line-hairline);
+    }
+    .takeaway-box p {
+      margin: 6px 0 0;
+      font-size: 0.94rem;
+      color: var(--ink-primary);
+    }
+
+    /* 6. Systems Pipeline Flow */
+    .flow-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .flow-node {
+      padding: 16px;
+      background: var(--bg-white);
+      border: 1px solid var(--line-hairline);
+      border-radius: 4px;
+    }
+    .flow-node--hi {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .flow-node strong { display: block; font-size: 0.9rem; margin-top: 4px; }
+    .flow-node small { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+    .flow-arrow { font-family: var(--font-mono); color: var(--ink-muted); }
+
+    /* 7. Prev / Next with Thumbnail */
+    .pager-demo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .pager-card {
+      padding: 16px;
+      background: var(--bg-white);
+      border: 1px solid var(--line-hairline);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .pager-card.right {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+    .pager-thumb {
+      width: 78px;
+      height: 54px;
+      border-radius: 4px;
+      background: #e4e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .pager-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+
+    /* Bottom Selection Bar */
+    .selection-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #0e1013;
+      color: #f2f4f6;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      padding: 14px 0;
+    }
+    .selection-bar .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .copy-sel {
+      padding: 8px 18px;
+      background: #f2f4f6;
+      color: #0e1013;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-sel:hover { background: #a6bfce; }
+
+    @media (max-width: 900px) {
+      .pao-grid, .mag-grid, .meta-strip, .pager-demo { grid-template-columns: 1fr; }
+      .pao-col, .meta-cell { border-right: none; border-bottom: 1px solid var(--line-hairline); }
+      .trade-row { grid-template-columns: 1fr; }
+      .flow-row { grid-template-columns: 1fr; }
+      .flow-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="wrap">
+      <div class="brand">GAU<span>.</span>LAB <span class="mono" style="margin-left:10px;color:var(--ink-muted)">PROJECT PAGE LAYOUT BOARD</span></div>
+      <a class="back-link" href="./index.html#project/muscimi-senior-game">&larr; 返回專案內頁</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div class="mono" style="color:var(--ink-muted)">CASE STUDY REDESIGN · SELECT MODULES</div>
+      <h1>專案內頁排版與敘事優化選擇板</h1>
+      <p>這裡用你真實的 <strong>肌促MI</strong> 與 <strong>CUDA 平行求解器</strong> 示範 7 個專案內頁模組。勾選你覺得最加分的項目，按底部「複製我的選擇」貼回來，我就直接幫你改進主網站！</p>
+    </section>
+
+    <section class="stack">
+      <!-- P1 -->
+      <article class="card" data-idea="P1 把介紹拆成「問題 / 解法 / 結果」三欄短句">
+        <div class="card-head">
+          <div>
+            <span class="mono" style="color:var(--accent)">MODULE P1 · STORYTELLING</span>
+            <h2>「問題 → 解法 → 結果」三欄掃讀版型</h2>
+            <p>取代原本一整段 100 多字的正文，讓招募方與教授 5 秒就能讀懂重點。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+        <div class="stage">
+          <div class="pao-grid">
+            <div class="pao-col">
+              <span class="mono" style="color:var(--ink-muted)">01 / PROBLEM</span>
+              <p>年長者面臨肌力退化與跌倒風險，但傳統復健動作枯燥、難以長期持續。</p>
+            </div>
+            <div class="pao-col">
+              <span class="mono" style="color:var(--ink-muted)">02 / APPROACH</span>
+              <p>設計雙手負重無線九軸握把，結合懷舊金曲卡拉 OK 體感節奏遊戲與震動燈效回饋。</p>
+            </div>
+            <div class="pao-col">
+              <span class="mono" style="color:var(--accent)">03 / OUTCOME</span>
+              <p>實現零掉幀即時互動並完成展場實機驗證，獲成大工業設計期末展 Best of the Best。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P2 -->
+      <article class="card" data-idea="P2 霧黑區改用「工程瓶頸 → 解決決策」左右對照列">
+        <div class="card-head">
+          <div>
+            <span class="mono" style="color:var(--accent)">MODULE P2 · ENGINEERING DEPTH</span>
+            <h2>「瓶頸 → 決策」左右對照（霧黑工程段）</h2>
+            <p>把你真正的除錯與架構權衡亮出來，不再只是條列「我做了什麼」。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+        <div class="stage stage--dark">
+          <div class="trade-list">
+            <div class="trade-row">
+              <div>
+                <span class="trade-tag">BOTTLENECK 01</span>
+                厚重外殼嚴重衰減 nRF24L01 2.4GHz 無線訊號，導致感測斷線。
+              </div>
+              <div class="trade-arrow">→</div>
+              <div>
+                <span class="trade-tag trade-tag--fix">DECISION</span>
+                與機構組協作縮薄對應壁厚並焊接外接天線，穩定拉滿無線距離。
+              </div>
+            </div>
+            <div class="trade-row">
+              <div>
+                <span class="trade-tag">BOTTLENECK 02</span>
+                Unity 直接透過 Serial Port 讀取封包，造成主執行緒掉幀卡頓。
+              </div>
+              <div class="trade-arrow">→</div>
+              <div>
+                <span class="trade-tag trade-tag--fix">DECISION</span>
+                改以 Arduino Leonardo 接收端模擬 OS 級 USB-HID 鍵盤事件，達成零掉幀。
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P3 -->
+      <article class="card" data-idea="P3 設計類圖庫改用「非對稱雜誌排版」＋FIG 編號">
+        <div class="card-head">
+          <div>
+            <span class="mono" style="color:var(--accent)">MODULE P3 · MAGAZINE GALLERY</span>
+            <h2>非對稱雜誌圖庫（主爆炸圖 × 側邊細節圖）</h2>
+            <p>不再把爆炸圖與展場實拍硬塞成 50/50 等寬，並統一加上 <code>FIG. 01</code> 編號。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+        <div class="stage">
+          <div class="mag-grid">
+            <figure class="mag-big" style="margin:0">
+              <img src="./assets/projects/clean/muscimi-exploded.png" alt="Exploded view" />
+              <figcaption class="fig-cap">FIG. 01 — 內部爆炸結構：Arduino Nano、9-Axis IMU、nRF24L01 與雙震動馬達</figcaption>
+            </figure>
+            <div class="mag-side">
+              <figure class="mag-small" style="margin:0">
+                <img src="./assets/projects/muscimi-hardware.jpg" alt="Hardware photo" />
+                <figcaption class="fig-cap">FIG. 02 — 期末展場實機互動測試</figcaption>
+              </figure>
+              <figure class="mag-small" style="margin:0">
+                <img src="./assets/projects/clean/rninet-mold.jpg" alt="Detail ref" style="object-fit:contain;background:#f2f4f6;padding:8px" />
+                <figcaption class="fig-cap">FIG. 03 — 機構公母模 / 細節示意</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P4 -->
+      <article class="card" data-idea="P4 Hero 下方補一條極簡「ROLE / TEAM / YEAR / STATUS / LINKS」規格名片列">
+        <div class="card-head">
+          <div>
+            <span class="mono" style="color:var(--accent)">MODULE P4 · METADATA SPEC STRIP</span>
+            <h2>極簡「專案規格名片列」</h2>
+            <p>一眼看清你的負責邊界、是否獨作、目前狀態與外部連結。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+        <div class="stage">
+          <div class="meta-strip">
+            <div class="meta-cell"><div class="k">ROLE</div><div class="v">硬體 / 韌體 / Unity</div></div>
+            <div class="meta-cell"><div class="k">TEAM</div><div class="v">3 人（工程獨擔）</div></div>
+            <div class="meta-cell"><div class="k">YEAR</div><div class="v">2023</div></div>
+            <div class="meta-cell"><div class="k">STATUS</div><div class="v">Published</div></div>
+            <div class="meta-cell"><div class="k">LINKS</div><div class="v" style="color:var(--accent)">Demo ↗ · Video ↗</div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P5 -->
+      <article class="card" data-idea="P5 內頁底部新增「我學到 / 下次會怎麼改（Takeaway）」短評">
+        <div class="card-head">
+          <div>
+            <span class="mono" style="color:var(--accent)">MODULE P5 · SENIOR REFLECTION</span>
+            <h2>「Next Iteration / Takeaway」一句反思</h2>
+            <p>誠實說出如果重做會改進哪裡，非常能展現工程成熟度。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+        <div class="stage">
+          <div class="takeaway-box">
+            <span class="mono" style="color:var(--accent)">TAKEAWAY · IF I REBUILT THIS</span>
+            <p>若重新迭代硬體架構，我會改用 ESP32 整合 BLE HID，省下 nRF24L01 與外接天線體積，並加上 OTA 韌體更新方便展場微調靈敏度。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- P6 -->
+      <article class="card" data-idea="P6 系統類專案加入「水平資料流管線圖（Input → Core → Output）」">
+        <div class="card-head">
+          <div>
+            <span class="mono" style="color:var(--accent)">MODULE P6 · SYSTEMS PIPELINE</span>
+            <h2>系統類水平資料流（補上無照片專案份量）</h2>
+            <p>適合 CUDA、Edge AI、C++ 非同步代理等偏軟體系統的專案。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+        <div class="stage">
+          <div class="flow-row">
+            <div class="flow-node"><small>01 / INPUT</small><strong>CSR Sparse Matrix</strong></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><small>02 / TRANSFER</small><strong>Pinned DMA Copy</strong></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node flow-node--hi"><small>03 / GPU LOOP</small><strong>10K Resident CG</strong></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><small>04 / OUTPUT</small><strong>24.53× Speedup</strong></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P7 -->
+      <article class="card" data-idea="P7 內頁底部「上一個 / 下一個」補上微縮圖或核心數據">
+        <div class="card-head">
+          <div>
+            <span class="mono" style="color:var(--accent)">MODULE P7 · VISUAL PAGER</span>
+            <h2>上 / 下一個作品列加上縮圖與數據</h2>
+            <p>讓訪客更有衝動繼續點下去看其他專案。</p>
+          </div>
+          <button type="button" class="pick-btn">+ 選擇</button>
+        </div>
+        <div class="stage">
+          <div class="pager-demo">
+            <div class="pager-card">
+              <div class="pager-thumb">1.85×</div>
+              <div>
+                <div class="mono" style="color:var(--ink-muted)">← PREVIOUS</div>
+                <strong style="font-size:0.9rem">Edge AI 視覺部署與 LLM 加速</strong>
+              </div>
+            </div>
+            <div class="pager-card right">
+              <div class="pager-thumb"><img src="./assets/projects/clean/muscimi-exploded.png" alt="Next" /></div>
+              <div>
+                <div class="mono" style="color:var(--ink-muted)">NEXT →</div>
+                <strong style="font-size:0.9rem">肌促MI：無線體感音樂遊戲</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="selection-bar">
+    <div class="wrap">
+      <div class="mono" id="sel-summary">已選擇 0 / 7 個專案內頁模組</div>
+      <button type="button" class="copy-sel" id="copy-sel">複製我的選擇</button>
+    </div>
+  </div>
+
+  <script>
+    const picked = new Set();
+    const summary = document.getElementById('sel-summary');
+    const copyBtn = document.getElementById('copy-sel');
+
+    document.querySelectorAll('.card').forEach((card) => {
+      const btn = card.querySelector('.pick-btn');
+      const label = card.dataset.idea;
+      btn.addEventListener('click', () => {
+        if (picked.has(label)) {
+          picked.delete(label);
+          card.classList.remove('is-picked');
+          btn.textContent = '+ 選擇';
+        } else {
+          picked.add(label);
+          card.classList.add('is-picked');
+          btn.textContent = '✓ 已選';
+        }
+        summary.textContent = `已選擇 ${picked.size} / 7 個專案內頁模組`;
+      });
+    });
+
+    copyBtn.addEventListener('click', () => {
+      const text = picked.size
+        ? '我想套用這些專案內頁模組：\n' + Array.from(picked).map((x) => '- ' + x).join('\n')
+        : '（尚未勾選任何項目）';
+      navigator.clipboard?.writeText(text).catch(() => {});
+      copyBtn.textContent = '✓ 已複製';
+      setTimeout(() => (copyBtn.textContent = '複製我的選擇'), 1600);
+    });
+  </script>
+</body>
+</html>
