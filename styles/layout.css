@@ -182,7 +182,7 @@ button {
 .home-hero {
   position: relative;
   overflow: hidden;
-  min-height: 100svh;
+  min-height: auto;
   display: flex;
   flex-direction: column;
   padding-top: calc(var(--header-height) + var(--sp-5));
@@ -242,9 +242,10 @@ button {
   user-select: none;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  padding-top: calc(var(--header-height) + 12px);
+  gap: clamp(12px, 4vh, 44px);
+  padding-top: calc(var(--header-height) - 18px);
   overflow: hidden;
   z-index: 0;
 }
@@ -299,13 +300,12 @@ button {
 }
 
 .home-hero-grid {
-  padding-top: var(--sp-8);
-  padding-bottom: var(--sp-4);
-  flex: 1;
+  padding-top: var(--sp-6);
+  padding-bottom: var(--sp-2);
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: start;
-  gap: var(--sp-8) var(--sp-10);
+  gap: var(--sp-6) var(--sp-10);
 }
 
 .home-hero-title-group {
@@ -415,13 +415,13 @@ button {
   position: relative;
   flex: 1;
   margin-top: 0;
-  padding-block: 0 var(--sp-4);
+  padding-block: 0;
   padding-left: 0;
   padding-right: clamp(0px, 16vw, 210px);
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
-  min-height: 320px;
+  min-height: 0;
 }
 
 @keyframes heroFloat {
