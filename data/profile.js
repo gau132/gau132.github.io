@@ -5,7 +5,7 @@
 
 export const SITE_COPY = {
   zh: {
-    brand: 'GAU'S WORKS',
+    brand: "GAU'S WORKS",
     nav: {
       works: '作品',
       about: '關於',
@@ -64,7 +64,7 @@ export const SITE_COPY = {
     },
   },
   en: {
-    brand: 'GAU'S WORKS',
+    brand: "GAU'S WORKS",
     nav: {
       works: 'Works',
       about: 'About',

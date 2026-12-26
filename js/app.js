@@ -5,17 +5,17 @@
  * - Product View (#project/<id>): Full-page 5-act product showcase
  */
 
-import { SITE_COPY } from '../data/profile.js?v=18';
-import { PROJECTS } from '../data/projects.js?v=18';
+import { SITE_COPY } from '../data/profile.js?v=19';
+import { PROJECTS } from '../data/projects.js?v=19';
 import {
   renderHeroMedia,
   renderWorksGallery,
   renderPreviewInner,
   renderAboutSection,
   renderFullProductPage,
-} from './render.js?v=18';
-import { renderChartSvg } from './charts.js?v=18';
-import { initSchematicPlayers } from './schematics.js?v=18';
+} from './render.js?v=19';
+import { renderChartSvg } from './charts.js?v=19';
+import { initSchematicPlayers } from './schematics.js?v=19';
 
 const state = {
   lang: 'zh',
@@ -494,7 +494,7 @@ function showHomeView(targetHash = '#works', pushHash = true) {
   els.backBtn.hidden = true;
   updateNavActive();
 
-  document.title = 'GAU'S WORKS | 高浩哲 Hau-Je Gau';
+  document.title = "GAU'S WORKS | 高浩哲 Hau-Je Gau";
   if (pushHash) history.pushState(null, '', targetHash);
 
   if (targetHash === '#top') {
