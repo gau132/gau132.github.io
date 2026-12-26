@@ -110,7 +110,8 @@ const CURVE_SIGMA = 1.2; // tighter focus spread
 
 function applyGaussianWave() {
   const btns = Array.from(els.worksMount.querySelectorAll('[data-preview-id]'));
-  if (!btns.length) return;
+  const listEl = els.worksMount.querySelector('.index-list');
+  if (!btns.length || !listEl) return;
 
   const isCompact = window.innerWidth <= 960;
   const activeIdx = Math.max(
@@ -118,26 +119,28 @@ function applyGaussianWave() {
     btns.findIndex((b) => b.dataset.previewId === state.previewProjectId)
   );
 
-  const pathPts = [];
-  btns.forEach((btn, idx) => {
-    const d = idx - activeIdx;
-    const ad = Math.abs(d);
-    const maxDist = 5.5 * (CURVE_SIGMA / 2.2);
-    const norm = Math.min(1, ad / Math.max(1.5, maxDist));
-    const isActive = idx === activeIdx;
+  // Measure relative to .index-list-wrap (accounts for padding-top!)
+  const listTop = listEl.offsetTop;
+  const rowCenters = btns.map((btn, idx) => {
+    const row = btn.closest('li');
+    return row ? listTop + row.offsetTop + row.offsetHeight / 2 : idx * 44;
+  });
+  const activeY = rowCenters[activeIdx] || 0;
+  const sigmaPx = 115; // smooth Gaussian arc spread (px)
 
+  btns.forEach((btn, idx) => {
+    const isActive = idx === activeIdx;
     if (isCompact) {
       btn.style.transform = '';
       btn.style.opacity = isActive ? '1' : '0.62';
     } else {
-      const tx = Math.cos(norm * Math.PI * 0.52) * CURVE_STRENGTH * 1.05;
-      const scale = 0.90 + Math.pow(1 - norm, 1.8) * 0.14;
-      const opacity = 0.40 + Math.pow(1 - norm, 1.4) * 0.60;
+      const dy = rowCenters[idx] - activeY;
+      const g = Math.exp(-((dy * dy) / (2 * sigmaPx * sigmaPx)));
+      const tx = g * CURVE_STRENGTH;
+      const scale = 0.92 + g * 0.12;
+      const opacity = 0.44 + g * 0.56;
       btn.style.transform = `translateX(${tx.toFixed(1)}px) scale(${scale.toFixed(3)})`;
       btn.style.opacity = opacity.toFixed(2);
-      const row = btn.closest('li');
-      const cy = row ? row.offsetTop + row.offsetHeight / 2 : idx * 44;
-      pathPts.push([6 + tx * 0.58, cy, isActive]);
     }
   });
 
@@ -145,27 +148,27 @@ function applyGaussianWave() {
   const arcPath = document.getElementById('index-arc-path');
   const arcDot = document.getElementById('index-arc-dot');
   if (arcSvg && arcPath && arcDot) {
-    if (isCompact || !pathPts.length) {
+    if (isCompact || !rowCenters.length) {
       arcSvg.style.display = 'none';
     } else {
       arcSvg.style.display = 'block';
-      // Sample a single ultra-smooth continuous cosine arc (ZERO jagged segments!)
-      const firstY = pathPts[0][1];
-      const lastY = pathPts[pathPts.length - 1][1];
-      const activePt = pathPts.find((p) => p[2]) || pathPts[0];
-      const activeY = activePt[1];
-      const maxSpan = Math.max(120, Math.abs(lastY - firstY) * 0.55);
-      const samples = 42;
+      // True C∞ smooth Gaussian spline — zero kinks, zero jagged corners
+      const firstY = rowCenters[0];
+      const lastY = rowCenters[rowCenters.length - 1];
+      const samples = 64;
+      const baseX = 6;
       let dStr = '';
       for (let s = 0; s <= samples; s++) {
         const y = firstY + ((lastY - firstY) * s) / samples;
-        const norm = Math.min(1, Math.abs(y - activeY) / maxSpan);
-        const x = 6 + Math.cos(norm * Math.PI * 0.5) * (CURVE_STRENGTH * 0.72);
-        dStr += s === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        const dy = y - activeY;
+        const g = Math.exp(-((dy * dy) / (2 * sigmaPx * sigmaPx)));
+        const x = baseX + g * CURVE_STRENGTH * 0.78;
+        dStr += s === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
       }
       arcPath.setAttribute('d', dStr);
-      arcDot.setAttribute('cx', (6 + CURVE_STRENGTH * 0.72).toFixed(1));
-      arcDot.setAttribute('cy', activeY.toFixed(1));
+      // Single dot pinned dead-center on the curve peak at exact row height
+      arcDot.setAttribute('cx', (baseX + CURVE_STRENGTH * 0.78).toFixed(2));
+      arcDot.setAttribute('cy', activeY.toFixed(2));
     }
   }
 }
