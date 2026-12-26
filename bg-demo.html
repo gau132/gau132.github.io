@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GAU.LAB — 背景材質與光影比較展示板</title>
+  <title>GAU.LAB — V2 清水模視差 × 空間拉伸網格 Demo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,13 +13,14 @@
   <link rel="stylesheet" href="./styles/tokens.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+    :root { --concrete-op: 0.03; }
     body {
       margin: 0;
-      padding-bottom: 92px;
-      background: var(--bg-canvas);
+      background: #eff1f3;
       color: var(--ink-primary);
       font-family: var(--font-body);
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
     .mono {
       font-family: var(--font-mono);
@@ -27,469 +28,577 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .wrap {
-      width: min(1320px, 100% - 48px);
-      margin-inline: auto;
-    }
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      height: 58px;
-      display: flex;
-      align-items: center;
-      background: rgba(238,240,242,0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line-hairline);
-    }
-    .top-bar .wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand { font-weight: 700; letter-spacing: 0.04em; }
-    .brand span { color: var(--accent); }
-    .back-link {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-secondary);
-      text-decoration: none;
-      border-bottom: 1px solid var(--line-strong);
-      padding-bottom: 2px;
-    }
 
-    .intro {
-      padding-block: 34px 24px;
+    /* Sticky Demo Bar */
+    .demo-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      min-height: 58px;
+      padding: 8px clamp(16px, 4vw, 48px);
+      background: rgba(238, 240, 242, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line-hairline);
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      gap: 12px;
     }
-    .intro h1 {
-      margin: 6px 0 8px;
-      font-size: clamp(1.55rem, 3vw, 2.2rem);
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-    }
-    .intro p {
-      margin: 0;
-      color: var(--ink-secondary);
-      font-size: 0.92rem;
-      max-width: 60ch;
-    }
-    .slider-box {
-      padding: 12px 16px;
-      background: var(--bg-white);
-      border: 1px solid var(--line-hairline);
-      border-radius: 6px;
+    .brand { font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .ctrl-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
     }
-    .slider-box input { accent-color: var(--ink-primary); width: 140px; }
-
-    /* Grid of 6 Live Hero Previews */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
-      padding-block: 30px;
-    }
-    .card {
-      background: var(--bg-white);
-      border: 1px solid var(--line-hairline);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: border-color 180ms, box-shadow 180ms;
-    }
-    .card.is-picked {
-      border-color: var(--ink-primary);
-      box-shadow: 0 0 0 1.5px var(--ink-primary);
-    }
-
-    .preview {
-      position: relative;
-      height: 300px;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 1fr 0.9fr;
+    .ctrl-group label {
+      display: inline-flex;
       align-items: center;
-      padding: 26px 28px;
-      background: linear-gradient(180deg, #d7dbe0 0%, #eff1f3 100%);
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
     }
-    .preview-bg {
+    .ctrl-group input[type="range"] { width: 72px; accent-color: var(--ink-primary); }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: #dfe3e8;
+      border: 1px solid var(--line-hairline);
+      border-radius: 4px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-tab {
+      padding: 5px 10px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border-radius: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-tab.is-active {
+      background: var(--ink-primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Full-Viewport Hero */
+    .parallax-hero {
+      position: relative;
+      min-height: 108svh;
+      padding-top: 70px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255,255,255,0.68), transparent 72%),
+        linear-gradient(180deg, #d7dbe0 0%, #e6e9ed 60%, #f0f2f4 100%);
+      border-bottom: 1px solid var(--line-hairline);
+      display: flex;
+      justify-content: center;
+    }
+
+    .scene {
+      position: relative;
+      width: min(1320px, 100% - 48px);
+      height: calc(100svh - 84px);
+      min-height: 600px;
+      margin-top: 6px;
+    }
+
+    .plane {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 0;
+      will-change: transform;
     }
-    .preview-fg {
-      position: relative;
-      z-index: 2;
-    }
-    .pv-wm {
+
+    /* Spacetime Elastic Grid Canvas */
+    #grid-canvas {
       position: absolute;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 7.5rem;
-      font-weight: 700;
-      letter-spacing: -0.05em;
-      color: rgba(15,17,20,0.032);
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 1;
     }
-    .pv-title {
-      font-size: 2.3rem;
+
+    /* L0: V2 Concrete (default 3%) */
+    .plane--concrete {
+      inset: -90px;
+      background: url('./assets/bg/concrete-hero.jpg') center/560px repeat;
+      opacity: var(--concrete-op);
+      mix-blend-mode: multiply;
+      z-index: 0;
+    }
+
+    /* L1: Giant faint watermark */
+    .plane--watermark {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 10px;
+      z-index: 2;
+    }
+    .plane--watermark span {
+      font-size: clamp(8rem, 23vw, 21rem);
+      font-weight: 700;
+      line-height: 0.78;
+      letter-spacing: -0.055em;
+      color: rgba(15, 17, 20, 0.032);
+      user-select: none;
+    }
+
+    /* L3: Hero Foreground (Locked, STILL CAD Callouts) */
+    .plane--hero {
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-block: 18px 14px;
+      pointer-events: auto;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line-hairline);
+    }
+    .hero-mid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      align-items: center;
+      gap: 20px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: clamp(2.8rem, 6vw, 5.1rem);
       font-weight: 700;
       letter-spacing: -0.04em;
-      line-height: 1.05;
-      margin: 6px 0 8px;
+      line-height: 0.98;
     }
-    .pv-sub {
-      font-size: 0.78rem;
+    .hero-sub {
+      margin: 14px 0 0;
+      font-size: 0.9rem;
       color: var(--ink-secondary);
-      line-height: 1.55;
-      max-width: 28ch;
-      margin: 0;
+      max-width: 35ch;
+      line-height: 1.65;
     }
-    .pv-img {
-      height: 235px;
+
+    .object-anchor {
+      position: relative;
+      height: clamp(320px, 54vh, 490px);
+      aspect-ratio: 691 / 928;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .object-anchor img {
       width: 100%;
+      height: 100%;
       object-fit: contain;
-      filter: drop-shadow(0 14px 20px rgba(15,17,20,0.14));
-      justify-self: center;
+      filter: drop-shadow(0 22px 30px rgba(15, 17, 20, 0.14));
+      pointer-events: none;
     }
-
-    /* Individual Texture Treatments */
-    /* V1: Pure Cyclorama */
-    .bg-v1 {
-      background: radial-gradient(ellipse 68% 60% at 62% 50%, rgba(255,255,255,0.78), transparent 72%);
-    }
-    /* V2: Fair-faced concrete */
-    .bg-v2 {
-      background: url('./assets/bg/concrete-hero.jpg') center/cover repeat;
-      mix-blend-mode: multiply;
-      opacity: var(--tex-op, 0.28);
-    }
-    /* V3: Architectural sweeping curve */
-    .bg-v3 {
-      background: url('./assets/bg/arch-gray.jpg') right bottom/cover no-repeat;
-      mask-image: linear-gradient(120deg, transparent 15%, #000 90%);
-      -webkit-mask-image: linear-gradient(120deg, transparent 15%, #000 90%);
-      mix-blend-mode: multiply;
-      opacity: var(--tex-op, 0.28);
-    }
-    /* V4: Drafting grid + fine studio grain */
-    .bg-v4 {
-      background-image:
-        linear-gradient(rgba(15,17,20,0.09) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(15,17,20,0.09) 1px, transparent 1px),
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
-      background-size: 32px 32px, 32px 32px, 160px 160px;
-      mask-image: radial-gradient(ellipse 80% 75% at 50% 50%, #000 10%, transparent 90%);
-      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 50%, #000 10%, transparent 90%);
-      opacity: var(--tex-op, 0.55);
-    }
-    /* V5: Brushed aluminum sheen */
-    .bg-v5 {
-      background: url('./assets/bg/brushed-metal-dark.jpg') center/cover no-repeat;
-      filter: brightness(1.45) contrast(0.9);
-      mix-blend-mode: multiply;
-      opacity: var(--tex-op, 0.28);
-    }
-    /* V6: Obsidian dark studio */
-    .preview--dark {
-      background: linear-gradient(180deg, #0c0e11 0%, #15191f 100%);
-      color: #f2f4f6;
-    }
-    .preview--dark .pv-sub { color: #9aa3af; }
-    .preview--dark .pv-wm { color: rgba(255,255,255,0.032); }
-    .preview--dark .pv-img { filter: drop-shadow(0 18px 28px rgba(0,0,0,0.55)) brightness(0.96); }
-    .bg-v6 {
-      background: url('./assets/bg/brushed-metal-dark.jpg') center/cover no-repeat;
-      mix-blend-mode: screen;
-      opacity: var(--tex-op, 0.24);
-    }
-
-    .card-foot {
-      padding: 16px 20px;
-      border-top: 1px solid var(--line-hairline);
+    .pin {
+      position: absolute;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      white-space: nowrap;
+      pointer-events: none;
     }
-    .card-foot h2 {
-      margin: 0 0 2px;
-      font-size: 0.98rem;
-    }
-    .card-foot p {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--ink-secondary);
-    }
-    .card-foot a {
-      color: var(--accent);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(44,67,82,0.3);
-      font-family: var(--font-mono);
-      font-size: 10px;
-    }
-    .pick-btn {
+    .pin--right { flex-direction: row-reverse; }
+    .pin--imu { top: 15.5%; right: calc(100% - 26px); }
+    .pin--rf  { top: 49.5%; left: calc(100% - 62px); }
+    .pin--hap { bottom: 16.5%; right: calc(100% - 42px); }
+    .pin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e4e7eb;
+      border: 1.6px solid var(--ink-primary);
       flex-shrink: 0;
-      padding: 7px 14px;
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      background: var(--bg-white);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
     }
-    .card.is-picked .pick-btn {
-      background: var(--ink-primary);
-      border-color: var(--ink-primary);
-      color: #fff;
+    .pin-line {
+      width: clamp(54px, 7.5vw, 112px);
+      height: 1px;
+      background: linear-gradient(90deg, rgba(15,17,20,0.16), rgba(15,17,20,0.52));
     }
+    .pin--right .pin-line {
+      background: linear-gradient(270deg, rgba(15,17,20,0.16), rgba(15,17,20,0.52));
+    }
+    .pin-card {
+      padding: 5px 9px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 17, 20, 0.12);
+      border-radius: 3px;
+      backdrop-filter: blur(6px);
+    }
+    .pin-card strong { display: block; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; }
+    .pin-card span { display: block; font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-muted); }
 
-    .selection-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      background: #0e1013;
-      color: #f2f4f6;
-      border-top: 1px solid rgba(255,255,255,0.14);
-      padding: 14px 0;
-    }
-    .selection-bar .wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .hero-bottom {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line-hairline);
+      padding-top: 14px;
       gap: 12px;
     }
-    .copy-sel {
-      padding: 8px 18px;
-      background: #f2f4f6;
-      color: #0e1013;
-      border: none;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+    .hb-item strong { display: block; font-size: 0.92rem; }
+    .hb-item span { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-muted); }
+
+    .after-band {
+      padding-block: 110px;
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--line-hairline);
+    }
+    .after-inner {
+      width: min(1040px, 100% - 48px);
+      margin-inline: auto;
     }
 
-    @media (max-width: 980px) {
-      .grid { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .hero-mid { grid-template-columns: 1fr; }
+      .pin { display: none; }
     }
   </style>
 </head>
 <body>
-  <header class="top-bar">
-    <div class="wrap">
-      <div class="brand">GAU<span>.</span>LAB <span class="mono" style="margin-left:10px;color:var(--ink-muted)">BACKGROUND TEXTURE DEMO</span></div>
-      <a class="back-link" href="./index.html">&larr; 返回主網站</a>
+  <header class="demo-bar">
+    <div class="brand">GAU<span>.</span>LAB <span class="mono" style="margin-left:8px;color:var(--ink-muted)">ELASTIC GRID DEMO</span></div>
+    <div class="ctrl-group">
+      <div class="mode-tabs" role="tablist" aria-label="Grid deformation style">
+        <button type="button" class="mode-tab" data-grid-mode="pull">A · 引力網格</button>
+        <button type="button" class="mode-tab" data-grid-mode="dots">B · 彈性圓點</button>
+        <button type="button" class="mode-tab is-active" data-grid-mode="cross">C · 彈性十字 +</button>
+      </div>
+      <label>
+        <span>間距</span>
+        <input type="range" id="cell-range" min="20" max="56" step="2" value="34" />
+        <strong id="cell-val" style="min-width:34px;color:var(--ink-primary)">34px</strong>
+      </label>
+      <label>
+        <span>拉伸</span>
+        <input type="range" id="max-range" min="10" max="56" value="40" />
+        <strong id="max-val" style="min-width:34px;color:var(--ink-primary)">40px</strong>
+      </label>
+      <label>
+        <span>點徑</span>
+        <input type="range" id="dot-range" min="0.5" max="3.5" step="0.1" value="0.7" />
+        <strong id="dot-val" style="min-width:32px;color:var(--ink-primary)">0.7</strong>
+      </label>
+      <label>
+        <span>透明</span>
+        <input type="range" id="alpha-range" min="4" max="55" step="1" value="24" />
+        <strong id="alpha-val" style="min-width:30px;color:var(--ink-primary)">24%</strong>
+      </label>
+      <label>
+        <span>曲率</span>
+        <input type="range" id="pow-range" min="1.0" max="2.6" step="0.05" value="1.65" />
+        <strong id="pow-val" style="min-width:34px;color:var(--ink-primary)">1.65</strong>
+      </label>
+      <label>
+        <span>視差</span>
+        <input type="range" id="pk-range" min="0" max="200" value="120" />
+        <strong id="pk-val" style="min-width:34px;color:var(--ink-primary)">120%</strong>
+      </label>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="intro">
-      <div>
-        <div class="mono" style="color:var(--ink-muted)">6 STUDIO TEXTURE &amp; LIGHTING COMPARISONS</div>
-        <h1>背景材質與光影比較展示板</h1>
-        <p>直接在真實的 <strong>GAU.LAB Hero</strong> 上比較 6 種背景層次。拖動右側滑桿可以即時調整材質濃淡；選好你要套用到「首頁 Hero / 深色工程段 / About」的版本，再點底部複製給我即可。</p>
+  <section class="parallax-hero" id="parallax-hero">
+    <div class="plane plane--concrete" data-depth="0.14"></div>
+    <canvas id="grid-canvas"></canvas>
+
+    <div class="scene">
+      <div class="plane plane--watermark" data-depth="0.34">
+        <span>GAU</span>
+        <span>LAB</span>
       </div>
-      <div class="slider-box">
-        <span>材質濃度</span>
-        <input type="range" id="op-range" min="0" max="60" value="28" />
-        <span id="op-val" style="min-width:34px;color:var(--ink-primary)">28%</span>
+
+      <div class="plane plane--hero" data-depth="0.92">
+        <div class="hero-top">
+          <span class="mono" style="color:var(--ink-muted)">BOUNDED ELASTIC LATTICE · MAX OFFSET CLAMPED</span>
+          <span class="mono" style="color:var(--ink-muted)">PARALLAX 120% · CONCRETE 3%</span>
+        </div>
+
+        <div class="hero-mid">
+          <div>
+            <span class="mono" style="color:var(--accent)">HAU-JE GAU</span>
+            <h1 class="hero-title">高浩哲</h1>
+            <p class="hero-sub">每個格點都牢牢綁在<strong>棋盤座標原位</strong>上，移動距離嚴格限制（預設 <code>24px</code>），滑鼠劃過時呈現乾淨的<strong>空間彎曲拉伸感</strong>，離開後柔和彈回。</p>
+          </div>
+
+          <div class="object-anchor">
+            <img src="./assets/projects/clean/muscimi-exploded-hero.png" alt="MuscIMI Exploded" />
+            <div class="pin pin--imu">
+              <div class="pin-card"><strong>01 // 9-AXIS IMU</strong><span>人體工學握把姿態感測</span></div>
+              <div class="pin-line"></div><span class="pin-dot"></span>
+            </div>
+            <div class="pin pin--rf pin--right">
+              <div class="pin-card"><strong>02 // nRF24L01 → HID</strong><span>低延遲無線橋接</span></div>
+              <div class="pin-line"></div><span class="pin-dot"></span>
+            </div>
+            <div class="pin pin--hap">
+              <div class="pin-card"><strong>03 // DUAL HAPTICS</strong><span>震動馬達與 RGB 回饋</span></div>
+              <div class="pin-line"></div><span class="pin-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hb-item"><strong>NYCU CS</strong><span>M.S. STUDENT</span></div>
+          <div class="hb-item"><strong>NCKU ID × ES</strong><span>DOUBLE MAJOR</span></div>
+          <div class="hb-item"><strong>書卷獎</strong><span>ACADEMIC EXCELLENCE</span></div>
+          <div class="hb-item"><strong>Best of the Best</strong><span>NCKU ID EXHIBITION</span></div>
+        </div>
       </div>
-    </section>
-
-    <section class="grid" id="demo-grid">
-      <!-- V1 -->
-      <article class="card" data-choice="V1 純淨棚拍（Pure Cyclorama）">
-        <div class="preview">
-          <div class="preview-bg bg-v1"></div>
-          <div class="pv-wm">GAU</div>
-          <div class="preview-fg">
-            <span class="mono" style="color:var(--ink-muted)">V1 · CLEANEST</span>
-            <div class="pv-title">高浩哲</div>
-            <p class="pv-sub">最接近 Controlboard 的純淨冷灰棚拍柔光，主體對比最高。</p>
-          </div>
-          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
-        </div>
-        <div class="card-foot">
-          <div>
-            <h2>V1 · 純淨棚拍（Pure Cyclorama）</h2>
-            <p>無圖片雜訊，最耐看、載入最快。</p>
-          </div>
-          <button type="button" class="pick-btn">+ 選擇</button>
-        </div>
-      </article>
-
-      <!-- V2 -->
-      <article class="card" data-choice="V2 清水模建築混凝土">
-        <div class="preview">
-          <div class="preview-bg bg-v2"></div>
-          <div class="pv-wm">GAU</div>
-          <div class="preview-fg">
-            <span class="mono" style="color:var(--ink-muted)">V2 · CONCRETE</span>
-            <div class="pv-title">高浩哲</div>
-            <p class="pv-sub">安藤忠雄式清水模圓孔質感，增加工業設計工作室的建築厚度。</p>
-          </div>
-          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
-        </div>
-        <div class="card-foot">
-          <div>
-            <h2>V2 · 清水模建築混凝土</h2>
-            <p><a href="https://unsplash.com/s/photos/grey-concrete" target="_blank" rel="noopener">找更多高解析清水模圖 ↗</a></p>
-          </div>
-          <button type="button" class="pick-btn">+ 選擇</button>
-        </div>
-      </article>
-
-      <!-- V3 -->
-      <article class="card" data-choice="V3 建築曲面光影">
-        <div class="preview">
-          <div class="preview-bg bg-v3"></div>
-          <div class="pv-wm">GAU</div>
-          <div class="preview-fg">
-            <span class="mono" style="color:var(--ink-muted)">V3 · SCULPTURAL</span>
-            <div class="pv-title">高浩哲</div>
-            <p class="pv-sub">右側斜向淡出曲面建築，增加流動感與景深。</p>
-          </div>
-          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
-        </div>
-        <div class="card-foot">
-          <div>
-            <h2>V3 · 建築曲面光影</h2>
-            <p><a href="https://unsplash.com/s/photos/minimalist-architecture-black-and-white" target="_blank" rel="noopener">找更多建築光影圖 ↗</a></p>
-          </div>
-          <button type="button" class="pick-btn">+ 選擇</button>
-        </div>
-      </article>
-
-      <!-- V4 -->
-      <article class="card" data-choice="V4 精密製圖方格＋紙紋">
-        <div class="preview">
-          <div class="preview-bg bg-v4"></div>
-          <div class="pv-wm">GAU</div>
-          <div class="preview-fg">
-            <span class="mono" style="color:var(--ink-muted)">V4 · BLUEPRINT</span>
-            <div class="pv-title">高浩哲</div>
-            <p class="pv-sub">純向量製圖網格搭配極細紙張顆粒，完全免擔心圖片模糊。</p>
-          </div>
-          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
-        </div>
-        <div class="card-foot">
-          <div>
-            <h2>V4 · 精密製圖方格＋紙紋</h2>
-            <p>無限解析度、零版權疑慮。</p>
-          </div>
-          <button type="button" class="pick-btn">+ 選擇</button>
-        </div>
-      </article>
-
-      <!-- V5 -->
-      <article class="card" data-choice="V5 斜向拉絲金屬（淺灰）">
-        <div class="preview">
-          <div class="preview-bg bg-v5"></div>
-          <div class="pv-wm">GAU</div>
-          <div class="preview-fg">
-            <span class="mono" style="color:var(--ink-muted)">V5 · ALUMINUM</span>
-            <div class="pv-title">高浩哲</div>
-            <p class="pv-sub">霧面陽極鋁拉絲反光，呼應硬體與機構開發背景。</p>
-          </div>
-          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
-        </div>
-        <div class="card-foot">
-          <div>
-            <h2>V5 · 斜向拉絲金屬（淺灰）</h2>
-            <p><a href="https://unsplash.com/s/photos/brushed-metal" target="_blank" rel="noopener">找更多高解析金屬拉絲圖 ↗</a></p>
-          </div>
-          <button type="button" class="pick-btn">+ 選擇</button>
-        </div>
-      </article>
-
-      <!-- V6 -->
-      <article class="card" data-choice="V6 霧黑陽極鋁板（深色棚拍）">
-        <div class="preview preview--dark">
-          <div class="preview-bg bg-v6"></div>
-          <div class="pv-wm">GAU</div>
-          <div class="preview-fg">
-            <span class="mono" style="color:#a6bfce">V6 · OBSIDIAN</span>
-            <div class="pv-title">高浩哲</div>
-            <p class="pv-sub">高對比霧黑拉絲棚拍，硬體主體更突出（適合深色工程段或暗色版）。</p>
-          </div>
-          <img class="preview-fg pv-img" src="./assets/projects/clean/muscimi-exploded-hero.png" alt="Hero" />
-        </div>
-        <div class="card-foot">
-          <div>
-            <h2>V6 · 霧黑陽極鋁板（深色棚拍）</h2>
-            <p><a href="https://unsplash.com/s/photos/dark-metal-texture" target="_blank" rel="noopener">找更多深色金屬圖 ↗</a></p>
-          </div>
-          <button type="button" class="pick-btn">+ 選擇</button>
-        </div>
-      </article>
-    </section>
-  </main>
-
-  <div class="selection-bar">
-    <div class="wrap">
-      <div class="mono" id="sel-summary">已選擇 0 個背景版本</div>
-      <button type="button" class="copy-sel" id="copy-sel">複製我的選擇</button>
     </div>
-  </div>
+  </section>
+
+  <section class="after-band">
+    <div class="after-inner">
+      <span class="mono" style="color:var(--accent)">SPACETIME MESH NOTES</span>
+      <h2 style="margin:6px 0 10px;font-size:1.65rem;letter-spacing:-0.025em">主網站維持在 Git 基準未更動</h2>
+      <p style="margin:0;color:var(--ink-secondary);max-width:58ch;line-height:1.7">每個節點都受彈簧阻尼約束於 <code>(homeX, homeY)</code>，最大偏移量可直接在上方拖動 <strong>「拉伸上限」</strong> 調整，完全不會亂飄或黏成一團。</p>
+    </div>
+  </section>
 
   <script>
-    const opRange = document.getElementById('op-range');
-    const opVal = document.getElementById('op-val');
-    opRange.addEventListener('input', () => {
-      const v = Number(opRange.value);
-      opVal.textContent = `${v}%`;
-      document.documentElement.style.setProperty('--tex-op', (v / 100).toFixed(2));
-    });
+    const hero = document.getElementById('parallax-hero');
+    const cv = document.getElementById('grid-canvas');
+    const ctx = cv.getContext('2d');
+    const planes = Array.from(document.querySelectorAll('.plane'));
 
-    const picked = new Set();
-    const summary = document.getElementById('sel-summary');
-    const copyBtn = document.getElementById('copy-sel');
-    document.querySelectorAll('.card').forEach((card) => {
-      const btn = card.querySelector('.pick-btn');
-      const label = card.dataset.choice;
-      btn.addEventListener('click', () => {
-        if (picked.has(label)) {
-          picked.delete(label);
-          card.classList.remove('is-picked');
-          btn.textContent = '+ 選擇';
-        } else {
-          picked.add(label);
-          card.classList.add('is-picked');
-          btn.textContent = '✓ 已選';
+    let gridMode = 'cross';
+    let maxDisp = 40;
+    let dotRadius = 0.7;
+    let dotAlpha = 0.24;
+    let remapPow = 1.65;
+    let parallaxK = 1.2;
+    let targetSy = window.scrollY;
+    let smoothSy = window.scrollY;
+
+    let CELL = 34; // chessboard spacing (adjustable via slider)
+    const RADIUS = 240; // interaction falloff radius
+    let cols = 0, rows = 0, W = 0, H = 0;
+    let nodes = [];
+
+    const buildGrid = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = hero.clientWidth;
+      H = hero.clientHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      cols = Math.ceil(W / CELL) + 1;
+      rows = Math.ceil(H / CELL) + 1;
+      nodes = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const hx = c * CELL;
+          const hy = r * CELL;
+          nodes.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, strain: 0 });
         }
-        summary.textContent = `已選擇 ${picked.size} 個背景版本（濃度 ${opRange.value}%）`;
+      }
+    };
+    buildGrid();
+    window.addEventListener('resize', buildGrid);
+
+    const mouse = { x: -9999, y: -9999, active: false };
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+      mouse.active = true;
+    });
+    hero.addEventListener('pointerleave', () => { mouse.active = false; });
+    window.addEventListener('scroll', () => { targetSy = window.scrollY; }, { passive: true });
+
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach((t) => t.classList.remove('is-active'));
+        tab.classList.add('is-active');
+        gridMode = tab.dataset.gridMode;
       });
     });
 
-    copyBtn.addEventListener('click', () => {
-      const text = picked.size
-        ? `我選這些背景材質（濃度 ${opRange.value}%）：\n` + Array.from(picked).map((x) => '- ' + x).join('\n')
-        : '（尚未勾選）';
-      navigator.clipboard?.writeText(text).catch(() => {});
-      copyBtn.textContent = '✓ 已複製';
-      setTimeout(() => (copyBtn.textContent = '複製我的選擇'), 1500);
+    const cellRange = document.getElementById('cell-range');
+    const cellVal = document.getElementById('cell-val');
+    cellRange.addEventListener('input', () => {
+      CELL = Number(cellRange.value);
+      cellVal.textContent = `${CELL}px`;
+      buildGrid();
     });
+
+    const maxRange = document.getElementById('max-range');
+    const maxVal = document.getElementById('max-val');
+    maxRange.addEventListener('input', () => {
+      maxDisp = Number(maxRange.value);
+      maxVal.textContent = `${maxDisp}px`;
+    });
+
+    const dotRange = document.getElementById('dot-range');
+    const dotVal = document.getElementById('dot-val');
+    dotRange.addEventListener('input', () => {
+      dotRadius = Number(dotRange.value);
+      dotVal.textContent = dotRadius.toFixed(1);
+    });
+
+    const alphaRange = document.getElementById('alpha-range');
+    const alphaVal = document.getElementById('alpha-val');
+    alphaRange.addEventListener('input', () => {
+      dotAlpha = Number(alphaRange.value) / 100;
+      alphaVal.textContent = `${alphaRange.value}%`;
+    });
+
+    const powRange = document.getElementById('pow-range');
+    const powVal = document.getElementById('pow-val');
+    powRange.addEventListener('input', () => {
+      remapPow = Number(powRange.value);
+      powVal.textContent = remapPow.toFixed(2);
+    });
+
+    const pkRange = document.getElementById('pk-range');
+    const pkVal = document.getElementById('pk-val');
+    pkRange.addEventListener('input', () => {
+      parallaxK = Number(pkRange.value) / 100;
+      pkVal.textContent = `${pkRange.value}%`;
+    });
+
+    const tick = () => {
+      smoothSy += (targetSy - smoothSy) * 0.14;
+
+      // Scroll-only parallax on depth planes (callouts remain STILL & locked)
+      planes.forEach((p) => {
+        const depth = Number(p.dataset.depth || 1);
+        const ty = Math.min(smoothSy, 900) * (depth - 0.85) * -0.34 * parallaxK;
+        p.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0px)`;
+      });
+
+      // Update damped spring lattice nodes with STRICT max displacement clamp
+      const dirSign = gridMode === 'push' ? 1 : -1; // push away vs pull toward cursor
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        let tx = n.hx;
+        let ty = n.hy;
+        let strain = 0;
+
+        if (mouse.active) {
+          const dx = n.hx - mouse.x;
+          const dy = n.hy - mouse.y;
+          const d = Math.hypot(dx, dy);
+          // Nonlinear radial distance remap: u' = u^p (p > 1 compresses center tightly, relaxes smoothly outward)
+          // Scaled by maxDisp ratio so maximum displacement stays cleanly bounded.
+          const R_MAX = Math.hypot(W, H) * 0.65;
+          if (d > 0.001 && d < R_MAX) {
+            const u = d / R_MAX;
+            const uRemap = Math.pow(u, remapPow);
+            // Amount of inward pull (0 at d=0, strictly monotonic, smoothly approaches 0 at edge via maxDisp cap)
+            const rawPull = (u - uRemap) * R_MAX;
+            const cappedPull = Math.min(d * 0.82, maxDisp, rawPull * 0.42);
+            tx = n.hx - (dx / d) * cappedPull;
+            ty = n.hy - (dy / d) * cappedPull;
+            strain = Math.pow(1 - u, remapPow * 1.4);
+          }
+        }
+
+        // Smooth spring back to target
+        n.vx += (tx - n.x) * 0.16;
+        n.vy += (ty - n.y) * 0.16;
+        n.vx *= 0.72;
+        n.vy *= 0.72;
+        n.x += n.vx;
+        n.y += n.vy;
+
+        // Hard clamp radius around home (hx, hy) so grid never collapses
+        const ox = n.x - n.hx;
+        const oy = n.y - n.hy;
+        const od = Math.hypot(ox, oy);
+        if (od > maxDisp) {
+          n.x = n.hx + (ox / od) * maxDisp;
+          n.y = n.hy + (oy / od) * maxDisp;
+        }
+        n.strain += (strain - n.strain) * 0.18;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      if (gridMode === 'cross') {
+        // Ultra-fine hairline architectural + crosshairs (razor thin stroke)
+        ctx.lineWidth = 0.55;
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          const arm = dotRadius * 2.8 + n.strain * 1.4;
+          const a = Math.min(0.88, dotAlpha + n.strain * 0.34);
+          ctx.strokeStyle = `rgba(44, 67, 82, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(n.x - arm, n.y);
+          ctx.lineTo(n.x + arm, n.y);
+          ctx.moveTo(n.x, n.y - arm);
+          ctx.lineTo(n.x, n.y + arm);
+          ctx.stroke();
+        }
+      } else if (gridMode === 'dots') {
+        // Elastic dot matrix (dots stretch slightly + darken under cursor)
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          const r = dotRadius + n.strain * (dotRadius * 1.15);
+          const a = Math.min(0.92, dotAlpha + n.strain * 0.42);
+          ctx.fillStyle = `rgba(44, 67, 82, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Full chessboard hairline mesh lines
+        ctx.lineWidth = 1;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const n = nodes[idx];
+            if (c + 1 < cols) {
+              const nr = nodes[idx + 1];
+              const s = Math.max(n.strain, nr.strain);
+              ctx.strokeStyle = `rgba(44, 67, 82, ${(0.065 + s * 0.24).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(nr.x, nr.y);
+              ctx.stroke();
+            }
+            if (r + 1 < rows) {
+              const nd = nodes[idx + cols];
+              const s = Math.max(n.strain, nd.strain);
+              ctx.strokeStyle = `rgba(44, 67, 82, ${(0.065 + s * 0.24).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(nd.x, nd.y);
+              ctx.stroke();
+            }
+            if (n.strain > 0.08) {
+              ctx.fillStyle = `rgba(44, 67, 82, ${(n.strain * 0.42).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, 1.4 + n.strain * 0.9, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      requestAnimationFrame(tick);
+    };
+    tick();
   </script>
 </body>
 </html>

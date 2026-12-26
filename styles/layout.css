@@ -209,13 +209,22 @@ button {
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 52%, #000 0%, transparent 80%);
 }
 
+.hero-cross-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .home-hero::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.14;
+  opacity: 0.03;
   mix-blend-mode: multiply;
   background-image: url('../assets/bg/concrete-hero.jpg');
   background-size: 560px auto;
@@ -252,7 +261,7 @@ button {
 
 .hero-frame {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: 1;
   display: flex;
   flex-direction: column;

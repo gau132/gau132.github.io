@@ -648,6 +648,127 @@ function bindEvents() {
   window.addEventListener('popstate', syncFromHash);
 }
 
+function initHeroField() {
+  const hero = document.getElementById('top');
+  const cv = document.getElementById('hero-cross-canvas');
+  const watermark = document.getElementById('hero-watermark-layer');
+  if (!hero || !cv) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const ctx = cv.getContext('2d');
+  const CELL = 34;
+  const MAX_DISP = 40;
+  const DOT_RADIUS = 0.7;
+  const DOT_ALPHA = 0.10;
+  const REMAP_POW = 2.55;
+  const PARALLAX_K = 1.2; // 120% scroll-only parallax
+
+  let W = 0, H = 0, cols = 0, rows = 0;
+  let nodes = [];
+
+  const build = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = hero.clientWidth;
+    H = hero.clientHeight;
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(W / CELL) + 1;
+    rows = Math.ceil(H / CELL) + 1;
+    nodes = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const hx = c * CELL;
+        const hy = r * CELL;
+        nodes.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, strain: 0 });
+      }
+    }
+  };
+  build();
+  window.addEventListener('resize', build);
+
+  const mouse = { x: -9999, y: -9999, active: false };
+  hero.addEventListener('pointermove', (e) => {
+    const r = hero.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+    mouse.active = true;
+  });
+  hero.addEventListener('pointerleave', () => { mouse.active = false; });
+
+  let targetSy = window.scrollY;
+  let smoothSy = window.scrollY;
+  window.addEventListener('scroll', () => { targetSy = window.scrollY; }, { passive: true });
+
+  const tick = () => {
+    smoothSy += (targetSy - smoothSy) * 0.14;
+    if (watermark && state.view === 'home') {
+      const ty = Math.min(smoothSy, 900) * (0.34 - 0.85) * -0.34 * PARALLAX_K;
+      watermark.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0px)`;
+    }
+
+    if (state.view === 'home') {
+      const R_MAX = Math.hypot(W, H) * 0.65;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        let tx = n.hx;
+        let ty = n.hy;
+        let strain = 0;
+
+        if (mouse.active) {
+          const dx = n.hx - mouse.x;
+          const dy = n.hy - mouse.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 0.001 && d < R_MAX) {
+            const u = d / R_MAX;
+            const uRemap = Math.pow(u, REMAP_POW);
+            const rawPull = (u - uRemap) * R_MAX;
+            const cappedPull = Math.min(d * 0.82, MAX_DISP, rawPull * 0.42);
+            tx = n.hx - (dx / d) * cappedPull;
+            ty = n.hy - (dy / d) * cappedPull;
+            strain = Math.pow(1 - u, REMAP_POW * 1.4);
+          }
+        }
+
+        n.vx += (tx - n.x) * 0.16;
+        n.vy += (ty - n.y) * 0.16;
+        n.vx *= 0.72;
+        n.vy *= 0.72;
+        n.x += n.vx;
+        n.y += n.vy;
+
+        const ox = n.x - n.hx;
+        const oy = n.y - n.hy;
+        const od = Math.hypot(ox, oy);
+        if (od > MAX_DISP) {
+          n.x = n.hx + (ox / od) * MAX_DISP;
+          n.y = n.hy + (oy / od) * MAX_DISP;
+        }
+        n.strain += (strain - n.strain) * 0.18;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 0.55;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const arm = DOT_RADIUS * 2.8 + n.strain * 1.4;
+        const a = Math.min(0.88, DOT_ALPHA + n.strain * 0.34);
+        ctx.strokeStyle = `rgba(44, 67, 82, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(n.x - arm, n.y);
+        ctx.lineTo(n.x + arm, n.y);
+        ctx.moveTo(n.x, n.y - arm);
+        ctx.lineTo(n.x, n.y + arm);
+        ctx.stroke();
+      }
+    }
+
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
 renderAll();
 bindEvents();
 syncFromHash();
+initHeroField();
