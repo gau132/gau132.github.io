@@ -702,21 +702,21 @@ button {
    ========================================================================== */
 
 .section--index {
-  padding-block: var(--sp-16);
+  padding-block: var(--sp-12) var(--sp-16);
 }
 
 .index-browser {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: var(--sp-10);
+  gap: var(--sp-8);
   align-items: center;
 }
 
 .index-list-wrap {
   position: relative;
   padding-left: 34px;
-  padding-right: 40px;
-  padding-block: var(--sp-3);
+  padding-right: 32px;
+  padding-block: var(--sp-2);
 }
 
 .index-arc-svg {
@@ -756,21 +756,6 @@ button {
     transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
     color 220ms ease;
-}
-
-.index-pip {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background-color: var(--accent);
-  opacity: 0;
-  transform: scale(0);
-  transition: all 240ms var(--ease-out);
-}
-
-.index-row-btn.is-active .index-pip {
-  opacity: 1;
-  transform: scale(1);
 }
 
 .index-row-btn:hover,

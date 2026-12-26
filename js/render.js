@@ -5,9 +5,9 @@
  *   (Studio Cyclorama Hero -> What It Does -> Dark Engineering Band -> Methods & Details).
  */
 
-import { SITE_COPY, PROFILE } from '../data/profile.js';
-import { PROJECTS } from '../data/projects.js';
-import { getChartModes, renderChartSvg } from './charts.js';
+import { SITE_COPY, PROFILE } from '../data/profile.js?v=5';
+import { PROJECTS } from '../data/projects.js?v=5';
+import { getChartModes, renderChartSvg } from './charts.js?v=5';
 
 function esc(str) {
   return String(str ?? '')
