@@ -1,4 +1,4 @@
-# GAU.WORK — Hau-Je Gau Portfolio
+# GAU'S WORKS — Hau-Je Gau Portfolio
 
 Personal engineering, HCI, and industrial design portfolio for **高浩哲 (Hau-Je Gau)**, built for GitHub Pages (`https://gau132.github.io/`).
 
