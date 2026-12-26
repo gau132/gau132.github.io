@@ -5,14 +5,14 @@
  *   (Studio Cyclorama Hero -> What It Does -> Dark Engineering Band -> Methods & Details).
  */
 
-import { SITE_COPY, PROFILE } from '../data/profile.js?v=8';
-import { PROJECTS } from '../data/projects.js?v=8';
-import { getChartModes, renderChartSvg } from './charts.js?v=8';
+import { SITE_COPY, PROFILE } from '../data/profile.js?v=9';
+import { PROJECTS } from '../data/projects.js?v=9';
+import { getChartModes, renderChartSvg } from './charts.js?v=9';
 import {
   hasHyperframeSchematic,
   renderHyperframeThumb,
   renderHyperframeFull,
-} from './schematics.js?v=8';
+} from './schematics.js?v=9';
 
 function esc(str) {
   return String(str ?? '')

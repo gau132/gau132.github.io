@@ -33,7 +33,7 @@ function renderCgSpeedupSvg(chart, lang, mode = 'cuda', compact = false) {
     .map((t) => {
       const x = xOf(t);
       return `
-        <line x1="${x}" y1="${top - 8}" x2="${x}" y2="${H - bottom}" stroke="#E5E7EB" stroke-width="1" />
+        <line x1="${x}" y1="${top - 8}" x2="${x}" y2="${H - bottom}" stroke="rgba(15, 17, 20, 0.1)" stroke-width="1" />
         <text x="${x}" y="${H - bottom + 18}" text-anchor="middle" class="chart-svg-label">${t}x</text>
       `;
     })
@@ -132,7 +132,7 @@ function renderEdgeAiSvg(chart, lang, mode = 'llm', compact = false) {
       .map((t) => {
         const y = yOf(t);
         return `
-          <line x1="${left}" y1="${y}" x2="${W - right}" y2="${y}" stroke="#E5E7EB" stroke-width="1" />
+          <line x1="${left}" y1="${y}" x2="${W - right}" y2="${y}" stroke="rgba(15, 17, 20, 0.1)" stroke-width="1" />
           <text x="${left - 10}" y="${y + 4}" text-anchor="end" class="chart-svg-label">${t}%</text>
         `;
       })
@@ -192,7 +192,7 @@ function renderEdgeAiSvg(chart, lang, mode = 'llm', compact = false) {
     .map((t) => {
       const y = yOf(t);
       return `
-        <line x1="${left}" y1="${y}" x2="${W - right}" y2="${y}" stroke="#E5E7EB" stroke-width="1" />
+        <line x1="${left}" y1="${y}" x2="${W - right}" y2="${y}" stroke="rgba(15, 17, 20, 0.1)" stroke-width="1" />
         <text x="${left - 10}" y="${y + 4}" text-anchor="end" class="chart-svg-label">${t.toFixed(1)}s</text>
       `;
     })
@@ -309,11 +309,11 @@ function renderNpProtocolSvg(chart, lang, mode = 'connect', compact = false) {
     .map((n, idx) => {
       const isFocus = idx === 2;
       const stroke = isFocus ? '#2C4352' : '#111214';
-      const fill = isFocus ? '#E4EBEF' : '#FFFFFF';
-      const textFill = isFocus ? '#2C4352' : '#111214';
+      const fill = isFocus ? 'rgba(44, 67, 82, 0.08)' : 'none';
+      const textFill = isFocus ? '#2C4352' : '#0F1114';
       return `
-        <rect x="${n.x}" y="${yMid - boxH / 2}" width="${n.w}" height="${boxH}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="${isFocus ? 1.8 : 1.2}" />
-        <text x="${n.x + n.w / 2}" y="${yMid - 4}" text-anchor="middle" font-size="14" font-weight="600" fill="${textFill}">${esc(n.title)}</text>
+        <rect x="${n.x}" y="${yMid - boxH / 2}" width="${n.w}" height="${boxH}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${isFocus ? 1.8 : 1.2}" />
+        <text x="${n.x + n.w / 2}" y="${yMid - 4}" text-anchor="middle" font-family="var(--font-display)" font-size="14" font-weight="600" fill="${textFill}">${esc(n.title)}</text>
         <text x="${n.x + n.w / 2}" y="${yMid + 16}" text-anchor="middle" class="chart-svg-label">${esc(n.sub)}</text>
       `;
     })
@@ -365,8 +365,8 @@ function renderSocialMatrixSvg(chart, lang, compact = false) {
     .map((p, i) => {
       const x = startX + i * (colW + gap);
       return `
-        <rect x="${x}" y="${yTop}" width="${colW}" height="126" rx="4" fill="#FFFFFF" stroke="#D4D7DE" stroke-width="1.2" />
-        <line x1="${x}" y1="${yTop + 44}" x2="${x + colW}" y2="${yTop + 44}" stroke="#D4D7DE" stroke-width="1" />
+        <rect x="${x}" y="${yTop}" width="${colW}" height="126" rx="2" fill="none" stroke="rgba(15, 17, 20, 0.22)" stroke-width="1.2" />
+        <line x1="${x}" y1="${yTop + 44}" x2="${x + colW}" y2="${yTop + 44}" stroke="rgba(15, 17, 20, 0.14)" stroke-width="1" />
         <text x="${x + 12}" y="${yTop + 20}" class="chart-svg-value chart-svg-value--accent">${esc(p.code)}</text>
         <text x="${x + 12}" y="${yTop + 37}" class="chart-svg-value">${esc(p.name)}</text>
         <text x="${x + 12}" y="${yTop + 65}" class="chart-svg-label">${esc(p.desc)}</text>
@@ -392,8 +392,8 @@ function renderSocialMatrixSvg(chart, lang, compact = false) {
       }</text>
       ${cols}
       <line x1="${startX + colW / 2}" y1="${bottomY}" x2="${startX + 3 * (colW + gap) + colW / 2}" y2="${bottomY}" stroke="#2C4352" stroke-width="1.4" />
-      <rect x="24" y="${bottomY + 12}" width="672" height="40" rx="4" fill="#E4EBEF" stroke="#2C4352" stroke-width="1.2" />
-      <text x="360" y="${bottomY + 37}" text-anchor="middle" font-size="13" font-weight="600" fill="#2C4352">${esc(barText)}</text>
+      <rect x="24" y="${bottomY + 12}" width="672" height="40" rx="2" fill="rgba(44, 67, 82, 0.08)" stroke="#2C4352" stroke-width="1.2" />
+      <text x="360" y="${bottomY + 37}" text-anchor="middle" font-family="var(--font-display)" font-size="13" font-weight="600" fill="#2C4352">${esc(barText)}</text>
     </svg>
   `;
 }
@@ -415,7 +415,7 @@ function renderSearchPipelineSvg(chart, lang, compact = false) {
       }</text>
 
       <!-- Query Input -->
-      <rect x="24" y="${y - 42}" width="150" height="84" rx="4" fill="#FFFFFF" stroke="#111214" stroke-width="1.2" />
+      <rect x="24" y="${y - 42}" width="150" height="84" rx="2" fill="none" stroke="#111214" stroke-width="1.2" />
       <text x="99" y="${y - 12}" text-anchor="middle" class="chart-svg-value">Query + Controls</text>
       <text x="99" y="${y + 8}" text-anchor="middle" class="chart-svg-label">Dataset: nurse / EMI</text>
       <text x="99" y="${y + 26}" text-anchor="middle" class="chart-svg-label">weight: 0.0 -> 1.0</text>
@@ -425,8 +425,8 @@ function renderSearchPipelineSvg(chart, lang, compact = false) {
       <polygon points="224,${y} 216,${y - 4} 216,${y + 4}" fill="#2C4352" />
 
       <!-- Express Proxy -->
-      <rect x="224" y="${y - 42}" width="158" height="84" rx="4" fill="#E4EBEF" stroke="#2C4352" stroke-width="1.6" />
-      <text x="303" y="${y - 12}" text-anchor="middle" font-size="14" font-weight="600" fill="#2C4352">Express Proxy</text>
+      <rect x="224" y="${y - 42}" width="158" height="84" rx="2" fill="rgba(44, 67, 82, 0.08)" stroke="#2C4352" stroke-width="1.6" />
+      <text x="303" y="${y - 12}" text-anchor="middle" font-family="var(--font-display)" font-size="14" font-weight="600" fill="#2C4352">Express Proxy</text>
       <text x="303" y="${y + 8}" text-anchor="middle" class="chart-svg-label">/api/ping · CORS</text>
       <text x="303" y="${y + 26}" text-anchor="middle" class="chart-svg-label">30s AbortController</text>
 
@@ -435,7 +435,7 @@ function renderSearchPipelineSvg(chart, lang, compact = false) {
       <polygon points="432,${y} 424,${y - 4} 424,${y + 4}" fill="#2C4352" />
 
       <!-- Retrieval Backend -->
-      <rect x="432" y="${y - 42}" width="118" height="84" rx="4" fill="#FFFFFF" stroke="#111214" stroke-width="1.2" />
+      <rect x="432" y="${y - 42}" width="118" height="84" rx="2" fill="none" stroke="#111214" stroke-width="1.2" />
       <text x="491" y="${y - 8}" text-anchor="middle" class="chart-svg-value">Retrieval API</text>
       <text x="491" y="${y + 12}" text-anchor="middle" class="chart-svg-label">Embedding +</text>
       <text x="491" y="${y + 28}" text-anchor="middle" class="chart-svg-label">LLM Rerank</text>
@@ -444,11 +444,11 @@ function renderSearchPipelineSvg(chart, lang, compact = false) {
       <path d="M550 ${y} C568 ${y}, 568 ${y - 44}, 588 ${y - 44}" fill="none" stroke="#2C4352" stroke-width="1.5" />
       <path d="M550 ${y} C568 ${y}, 568 ${y + 44}, 588 ${y + 44}" fill="none" stroke="#52565D" stroke-width="1.5" />
 
-      <rect x="588" y="${y - 68}" width="108" height="48" rx="4" fill="#FFFFFF" stroke="#2C4352" stroke-width="1.4" />
+      <rect x="588" y="${y - 68}" width="108" height="48" rx="2" fill="none" stroke="#2C4352" stroke-width="1.4" />
       <text x="642" y="${y - 46}" text-anchor="middle" class="chart-svg-value chart-svg-value--accent">${lang === 'zh' ? '贊成論點' : 'Supporting'}</text>
       <text x="642" y="${y - 29}" text-anchor="middle" class="chart-svg-label">Dedup &amp; Score</text>
 
-      <rect x="588" y="${y + 20}" width="108" height="48" rx="4" fill="#FFFFFF" stroke="#52565D" stroke-width="1.2" />
+      <rect x="588" y="${y + 20}" width="108" height="48" rx="2" fill="none" stroke="#52565D" stroke-width="1.2" />
       <text x="642" y="${y + 42}" text-anchor="middle" class="chart-svg-value">${lang === 'zh' ? '相反 / 其他' : 'Opposing'}</text>
       <text x="642" y="${y + 59}" text-anchor="middle" class="chart-svg-label">Dedup &amp; Score</text>
     </svg>

@@ -940,7 +940,7 @@ button {
 }
 
 .preview-visual--chart {
-  background: var(--bg-white);
+  background: transparent;
   padding: var(--sp-6);
 }
 
@@ -1362,7 +1362,15 @@ button {
 }
 
 .pp-hero-stage--chart {
-  padding: var(--sp-8) var(--sp-10);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: var(--sp-6) 0;
+}
+
+.pp-hero-stage--chart::before,
+.pp-hero-stage--chart::after {
+  display: none;
 }
 
 /* Architectural Single-Row Metric Plate */

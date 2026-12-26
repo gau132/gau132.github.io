@@ -178,13 +178,14 @@
 
 .chart-canvas {
   width: 100%;
-  background-color: var(--bg-white);
+  background-color: transparent;
 }
 
 .chart-canvas svg {
   width: 100%;
   height: auto;
   overflow: visible;
+  font-family: var(--font-display);
 }
 
 .chart-caption {
@@ -197,24 +198,16 @@
 .chart-svg-label {
   font-family: var(--font-mono);
   font-size: 12px;
-  fill: #4c525c;
+  fill: var(--ink-secondary);
   font-variant-numeric: tabular-nums;
-  paint-order: stroke;
-  stroke: #ffffff;
-  stroke-width: 4px;
-  stroke-linejoin: round;
 }
 
 .chart-svg-value {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  fill: #0f1114;
+  fill: var(--ink-primary);
   font-variant-numeric: tabular-nums;
-  paint-order: stroke;
-  stroke: #ffffff;
-  stroke-width: 4px;
-  stroke-linejoin: round;
 }
 
 .chart-svg-value--accent {
@@ -225,7 +218,7 @@
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 600;
-  fill: #0f1114;
+  fill: var(--ink-primary);
 }
 
 .external-link-btn {
