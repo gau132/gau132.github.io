@@ -1340,7 +1340,7 @@ export const PROJECTS = [
       { label: { zh: '核心功能', en: 'Features' }, value: 'Rank · Snapshot' },
       { label: { zh: '技術架構', en: 'Stack' }, value: 'Python · Web UI' },
     ],
-    demoUrl: 'https://github.com/gau132/gpe-helper2.0',
+    demoUrl: 'https://gau132.github.io/gpe-helper2.0/',
     whatBuilt: {
       zh: '為幫助備考策略化練習 GPE 程式檢定，基於開源專案 setsal/GPE-Helper 維護更新 2.0 版本：整合 Python 爬蟲（pybin）與自動化腳本（update.sh）彙整 2018 年起歷次考試與 2019 年起題目資料，並於前端提供 AC 率 / OnSite 次數 / Access 次數排序、推薦度計算、本地收藏與題目快照 Modal 檢視。',
       en: 'Built on the open-source setsal/GPE-Helper repository, GPE Helper 2.0 pairs a Python crawler (`pybin` + `update.sh`) with a static analytics frontend covering GPE exams since 2018 — offering AC-rate and frequency sorting, recommendation scoring, local favorites, and problem snapshot modals.',
